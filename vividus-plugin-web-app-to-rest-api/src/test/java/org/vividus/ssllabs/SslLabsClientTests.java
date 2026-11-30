@@ -24,12 +24,16 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -47,6 +51,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.vividus.http.client.HttpResponse;
@@ -81,13 +86,19 @@ class SslLabsClientTests
     }
 
     @Test
-    void shouldPerformSslScan() throws IOException
+    void shouldPerformSslScan() throws IOException, URISyntaxException
     {
         String response = "{\"status\":\"READY\",\"endpoints\":[{\"ipAddress\":\"216.24.57.253\","
                 + "\"statusMessage\":\"Ready\",\"grade\":\"A+\"},{\"ipAddress\":\"216.24.57.3\",\"grade\":\"T\"}]}";
         mockResponse(response);
         assertEquals(Grade.T, client.performSslScan(ANALYZED_HOST).get());
         assertThat(logger.getLoggingEvents(), is(List.of()));
+        var captor = ArgumentCaptor.forClass(ClassicHttpRequest.class);
+        verify(httpClient, atLeastOnce()).execute(captor.capture());
+        ClassicHttpRequest request = captor.getValue();
+        assertEquals(URI.create(SSL_LABS_HOST + "/api/v4/analyze?host=" + ANALYZED_HOST + "&fromCache=on&maxAge=1"),
+                request.getUri());
+        assertEquals(SSL_LABS_EMAIL, request.getFirstHeader("email").getValue());
     }
 
     @Test
