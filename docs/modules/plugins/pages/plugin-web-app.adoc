@@ -210,7 +210,6 @@ When I compare against baseline with name `inlined-image` from image `#{decodeDa
 |`#{decodeDataUrl(data:image/png;base64,iVBORw....)}`             |Image binary data.
 |===
 
-
 == xref:commons:variables.adoc[Dynamic variables]
 
 === Current page URL
@@ -672,7 +671,6 @@ Then dropdown located by `id(colors)` contains options:
 
 IMPORTANT: The item is an option. The state (`true` or `false`) specifies whether the item is selected.
 
-
 ==== Validate the first selected option
 
 Verifies if dropdown located by locator exists and first selected option.
@@ -695,7 +693,6 @@ Then dropdown located `$locator` exists and selected option is `$option`
 ----
 Then dropdown located by `id(colors)` exists and selected option is `Blue`
 ----
-
 
 ==== Add an option to the mutli-select dropdown
 
@@ -723,7 +720,6 @@ When I add `$option` to selection in dropdown located `$locator`
 When I add `Two` to selection in dropdown located by `id(numbers)`
 ----
 
-
 ==== Select the option
 
 Selects option in dropdown
@@ -749,7 +745,6 @@ When I select `$option` in dropdown located `$locator`
 ----
 When I select `Red` in dropdown located by `id(colors)`
 ----
-
 
 === Cookie Steps
 

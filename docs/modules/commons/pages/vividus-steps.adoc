@@ -126,7 +126,6 @@ Then `$actualValue` is $comaprisonRule `$expectedValue`
 * `$comparisonRule` - xref:parameters:comparison-rule.adoc[The comparison rule].
 * `$expectedValue` - The expected value.
 
-
 .Compare Strings
 [source,gherkin]
 ----
@@ -286,7 +285,6 @@ When I execute steps at most 5 times while variable `var` is less than `3`:
 |!When I set the text found in search context to the 'scenario' variable 'var'!                                         |
 Then `${var}` is = `3`
 ----
-
 
 === Execute while-like loop with delays
 
@@ -514,7 +512,6 @@ When variable `user` is set I do:
 | When I perform some action for logged in user |
 ----
 
-
 == Files
 === Create a file
 
@@ -527,7 +524,6 @@ When I create file with content `$fileContent` at path `$filePath`
 
 * `$fileContent` - The content to be saved to the creating file.
 * `$filePath` - The fully qualified file name including parent folders and extension (e.g. `temp/some_file.txt`).
-
 
 === Create a temporary file
 

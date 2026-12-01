@@ -8,6 +8,23 @@ apply from: "${buildSystemPath}/gradle/buildscript-repositories.gradle"
 apply from: "${buildSystemPath}/gradle/project.gradle"
 apply from: "${buildSystemPath}/gradle/jacoco.gradle"
 
+spotless {
+    asciidoc {
+        target '**/*.adoc'
+        targetExclude gitignorePatterns
+
+        adocfmt()
+            .normalizeSetextHeadings(true)
+            .collapseConsecutiveBlankLines(false)
+            .normalizeBlockDelimiters(false)
+            .normalizeListBullets(true)
+            .normalizeOrderedListMarkers(true)
+            .ensureHeadingBlankLines(false)
+            .ensureSourceDelimiters(true)
+            .formatTables(false)
+    }
+}
+
 subprojects {
     dependencies {
         modules {

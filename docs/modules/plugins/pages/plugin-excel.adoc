@@ -180,7 +180,6 @@ Data from output Excel file:
 |3.31.24 13:04     |
 ----
 
-
 == Steps
 
 === Create Excel file containing sheet with specified content

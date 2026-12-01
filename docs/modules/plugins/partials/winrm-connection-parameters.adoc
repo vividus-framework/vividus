@@ -22,7 +22,6 @@ NOTE: The {parameters-name} marked with *bold* are mandatory.
 |
 |The password of the user logging in
 
-
 |`{connection-parameters-prefix}authentication-scheme`
 a|`Basic` +
 `NTLM` +

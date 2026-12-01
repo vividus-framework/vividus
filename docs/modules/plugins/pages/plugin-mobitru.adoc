@@ -85,8 +85,6 @@ NOTE: The properties marked with *bold* are mandatory.
 |The model of the device (case-insensitive).
 |===
 
-
-
 .Capabilities to run tests on any SAMSUNG phone with a specific platform version
 [source,properties]
 ----

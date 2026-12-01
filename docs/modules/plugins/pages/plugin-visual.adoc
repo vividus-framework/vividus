@@ -377,7 +377,6 @@ When I ESTABLISH baseline with name `test` using storage `azure` and screenshot 
 |By.xpath(.//header)|100           |100           |CEILING       |
 ----
 
-
 === Run visual test with ignoring option
 
 Establishes baseline or compares against existing one using the ignoring option.
