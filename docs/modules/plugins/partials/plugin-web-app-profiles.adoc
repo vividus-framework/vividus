@@ -24,7 +24,6 @@ to configure <<_configure_browser_path,browser path>>.
 
 * `web/desktop/safari`
 
-
 === Headless
 
 https://en.wikipedia.org/wiki/Headless_browser[Headless mode] is a functionality that allows the execution of a full
@@ -53,7 +52,6 @@ NOTE: This property is ignored when custom CLI arguments are set using `web.driv
 * `web/headless/firefox`
 * `web/headless/edge`
 
-
 ==== Mobile emulation
 
 . Built-in devices
@@ -75,7 +73,6 @@ In case you need to use https://developer.chrome.com/docs/devtools/device-mode/#
 web.driver.chrome.mobile-emulation.width=1440
 web.driver.chrome.mobile-emulation.height=900
 ----
-
 
 === Docker
 This profile should be used in conjuction with other browser profile.

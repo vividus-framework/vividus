@@ -446,7 +446,6 @@ Given form data request:
 |password |!@3qwer|
 ----
 
-
 === Add HTTP headers to the request
 
 Adds https://en.wikipedia.org/wiki/List_of_HTTP_header_fields#Request_fields[HTTP headers] to the existing HTTP headers of the building HTTP request.
@@ -937,7 +936,6 @@ Then I validate HTTP redirects:
 |http://example.com/redirect |http://example.com/get-response |301         |
 ----
 
-
 == HTTP cookie steps
 
 === Save value of HTTP cookie
@@ -1005,7 +1003,6 @@ When I execute HTTP GET request for resource with URL `https://httpbin.org/cooki
 :json-path: https://github.com/json-path/JsonPath#path-examples[JSON Path]
 :json-unit-options: https://github.com/lukas-krecan/JsonUnit/blob/master/README.md#options[options]
 
-
 === Verify JSON contains data
 
 [WARNING]
@@ -1034,7 +1031,6 @@ The step xref:plugins:plugin-json.adoc#_save_json_element[is moved] to `vividus-
 The step xref:plugins:plugin-json.adoc#_save_number_of_json_elements[is moved] to `vividus-plugin-json`.
 ====
 
-
 == https://jwt.io/[JWT] steps
 
 === Generate JWT
@@ -1059,7 +1055,6 @@ Given I initialize scenario variable `header` with value `{"typ":"JWT","alg":"HS
 Given I initialize scenario variable `payload` with value `{"sub":"1234567890","name":"John Doe","admin":true,"jti":"c6859320-9fb3-4784-8c2f-1ab37044acfc","iat":#{toEpochSecond(#{generateDate(P, yyyy-MM-dd'T'HH:mm:ss)})},"exp":#{toEpochSecond(#{generateDate(P1D, yyyy-MM-dd'T'HH:mm:ss)})}}`
 When I generate JWT with header `${header}` and payload `${payload}` signed with key `secretKey` using HS256 algorithm and save result to scenario variable `JWT`
 ----
-
 
 == Tips & Tricks
 

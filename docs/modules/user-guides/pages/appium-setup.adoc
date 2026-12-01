@@ -13,7 +13,6 @@ Since Appium has a Client/Server Architecture, it is required to install and run
 
 There are two ways of installing Appium server:
 
-
 .Application installation (Appium Desktop)
 [%collapsible]
 ====
@@ -54,7 +53,6 @@ TIP: You can open "Edit configuration" to set the variables in Appium Desktop.
 Read more details for basic https://appium.io/docs/en/2.1/quickstart/uiauto2-driver/[Android] and https://appium.github.io/appium-xcuitest-driver/[iOS] setup in Appium Guide.
 
 == Appium-Doctor (Optional)
-
 
 https://github.com/appium/appium-doctor[Appium-Doctor] diagnoses, reports and fixes common Node, iOS and Android configuration issues before starting Appium. It helps to make sure you have everything to start using Appium.
 
@@ -212,7 +210,6 @@ In case everything has been set up correctly you will see the following:
 .. Application is started;
 .. Credentials are entered into username and password fields;
 .. After successful login user sees the landing page;
-
 
 == Running tests on Real Devices
 

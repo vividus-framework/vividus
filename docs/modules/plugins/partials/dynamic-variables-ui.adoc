@@ -9,7 +9,6 @@ IMPORTANT: The variables rely on the contextual approach: it is necessary to swi
 
 WARNING: In case of missing search context the error will be logged and `-1` will be returned as a result
 
-
 ==== Variable name
 
 [cols="1,3", options="header"]

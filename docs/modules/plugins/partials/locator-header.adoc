@@ -14,7 +14,6 @@ By. prefix is optional.
 . `filterType` - *[optional]* type of the filter
 . `filterValue` - *[required if filter type defined]* value of the filter
 
-
 === Reusable locators
 
 Feature allows to define custom reusable locator types via properties. These new locator types should rely on one of the already existing ones.

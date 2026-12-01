@@ -399,9 +399,9 @@ User can add a new tab to the report with custom content in https://www.markdown
 
 === To add Custom Tab
 
-1. Create a *report-plugin/custom-tab* folder in the test project resources directory.
-2. Create a *custom-tab.md* file inside this folder and add your content.
-3. Enable the custom tab by adding the following property `report.tabs.custom-tab.enabled=true`.
+. Create a *report-plugin/custom-tab* folder in the test project resources directory.
+. Create a *custom-tab.md* file inside this folder and add your content.
+. Enable the custom tab by adding the following property `report.tabs.custom-tab.enabled=true`.
 
 === Adding images
 

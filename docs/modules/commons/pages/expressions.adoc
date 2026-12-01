@@ -62,7 +62,6 @@ There are three of them:
 In this way we created an *expression* that *generates* a *password* from *5* to *10* characters length *including* uppercase letters. +
 Possible output is `51gVj5aLZY`
 
-
 === letterify
 
 Replaces `?` symbols with latin letters.
@@ -824,7 +823,6 @@ Decodes the input string from Base64 format to the regular string
 |`vividus`
 |===
 
-
 === `decodeFromBase64ToBinary`
 
 Decodes the input string from Base64 format to the binary data.
@@ -958,7 +956,6 @@ Calculates the {resource-info}[resource] or file hash using the specified hashin
 |`0a05ba6064ae7e5d6ee9818f85b666ad`
 |===
 
-
 == Decryption
 
 === `decrypt`
@@ -981,7 +978,6 @@ the xref:configuration:secrets-management.adoc#_how_to_use_an_encrypted_string[d
 |`#{decrypt(7K9wRym/gaD8mFSqZ6KALLnrE6vPhsBaxKIcN9g4d9w=)}`
 |`The Show Must Go On`
 |===
-
 
 == Resources
 :resource-name-argument: pass:quotes[*`$resourceName`* - the name of the xref:ROOT:glossary.adoc#_resource[resource] to load]
@@ -1173,7 +1169,6 @@ Evaluates https://commons.apache.org/proper/commons-jexl/[JEXL] script and conve
 [TIP]
 * Any Vividus variable is accessible in the JEXL script by its name
 
-
 .Evaluate JEXL script
 [source,gherkin]
 ----
@@ -1211,7 +1206,6 @@ Evaluates groovy script and converts result to a string.
 * Any Vividus variable is accessible in the groovy script by its name
 * One could use any of online groovy evaluators to verify the script. For example see: https://groovyconsole.appspot.com/[Evaluator]
 ====
-
 
 .Evaluate Groovy script
 [source,gherkin]

@@ -35,7 +35,6 @@ TIP: Use https://jsonpath-c48u.onrender.com/[JSON path online validator] to test
 
 ==== `distinct()`
 
-
 * `distinct()` - removes duplicated items from the input array.
 
 .Examples of `distinct()` JSON path function
