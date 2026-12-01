@@ -40,6 +40,8 @@ import java.util.function.BiConsumer;
 
 import javax.net.ssl.SSLContext;
 
+import com.rabbitmq.client.ConnectionFactory;
+
 import org.jbehave.core.model.ExamplesTable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -190,7 +192,7 @@ class RabbitMqStepsTests
     @Test
     void shouldEnableSslUsingDefaultJvmContext() throws NoSuchAlgorithmException
     {
-        var rabbitConnFactory = mock(com.rabbitmq.client.ConnectionFactory.class);
+        ConnectionFactory rabbitConnFactory = mock();
         try (var factories = mockConstruction(CachingConnectionFactory.class,
                      (mock, ctx) -> when(mock.getRabbitConnectionFactory()).thenReturn(rabbitConnFactory));
                 var ignored = mockConstruction(RabbitTemplate.class))
@@ -207,7 +209,7 @@ class RabbitMqStepsTests
         try (var sslContext = mockStatic(SSLContext.class);
                 var ignored1 = mockConstruction(CachingConnectionFactory.class,
                         (mock, ctx) -> when(mock.getRabbitConnectionFactory())
-                                .thenReturn(mock(com.rabbitmq.client.ConnectionFactory.class)));
+                                .thenReturn(mock(ConnectionFactory.class)));
                 var ignored2 = mockConstruction(RabbitTemplate.class))
         {
             sslContext.when(SSLContext::getDefault).thenThrow(cause);

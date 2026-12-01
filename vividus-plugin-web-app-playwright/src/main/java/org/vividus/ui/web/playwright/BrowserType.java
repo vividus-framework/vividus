@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ package org.vividus.ui.web.playwright;
 import java.util.function.Function;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserType.LaunchOptions;
 import com.microsoft.playwright.Playwright;
 
 public enum BrowserType
@@ -35,7 +36,7 @@ public enum BrowserType
     }
 
     public Browser launchBrowser(Playwright playwright,
-            com.microsoft.playwright.BrowserType.LaunchOptions launchOptions)
+            LaunchOptions launchOptions)
     {
         return factory.apply(playwright).launch(launchOptions);
     }
