@@ -13,7 +13,7 @@ dependencies {
     api(libs.jackson3.databind)
 
     api(libs.apache.commons.lang3)
-    api("com.github.vividus-framework.JsonPath:json-path:${versions.jsonPath}")
+    api(libs.json.path)
 
     implementation('com.fasterxml.jackson.datatype:jackson-datatype-jsr310')
 

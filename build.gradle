@@ -68,10 +68,3 @@ tasks.register('jacocoAggregatedReport', JacocoReport) {
 }
 
 project.description = 'Vividus'
-
-ext {
-    versions = [
-        jbehave:                '6.0.0-alpha.11',
-        jsonPath:               '0e32295fde'
-    ]
-}
