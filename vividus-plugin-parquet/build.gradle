@@ -14,7 +14,7 @@ if (isFamily(FAMILY_WINDOWS)) {
 ext.hadoopVersion = '3.5.0'
 
 dependencies {
-    api("org.vividus:jbehave-core:${versions.jbehave}")
+    api(libs.jbehave.core)
     implementation project(':vividus-util')
     implementation project(':vividus-plugin-csv')
 

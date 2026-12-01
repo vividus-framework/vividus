@@ -1,5 +1,7 @@
 [versions]
 spring-boot = "4.2.0"
+jbehave = "6.0.0-alpha.11"
+jsonpath = "0e32295fde"
 
 [libraries]
 
@@ -41,6 +43,10 @@ jackson3-databind = { module = "tools.jackson.core:jackson-databind" }
 jakarta-injectApi = { module = "jakarta.inject:jakarta.inject-api", version = "2.0.1" }
 tika-core = { module = "org.apache.tika:tika-core", version = "4.2.0" }
 jsonUnit = { module = "net.javacrumbs.json-unit:json-unit", version = "6.4.1" }
+jbehave-core = { module = "org.vividus:jbehave-core", version.ref = "jbehave" }
+jbehave-spring = { module = "org.vividus:jbehave-spring", version.ref = "jbehave" }
+json-path = { module = "com.github.vividus-framework.JsonPath:json-path", version.ref = "jsonpath" }
+json-path-assert = { module = "com.github.vividus-framework.JsonPath:json-path-assert", version.ref = "jsonpath" }
 
 h2 = { module = "com.h2database:h2", version = "2.5.252" }
 csvjdbc = { module = "net.sourceforge.csvjdbc:csvjdbc", version = "1.0.46" }

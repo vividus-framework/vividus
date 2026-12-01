@@ -12,7 +12,7 @@ dependencies {
     implementation platform(libs.spring.bom)
     implementation(libs.spring.web)
     implementation(libs.apache.commons.lang3)
-    implementation("com.github.vividus-framework.JsonPath:json-path-assert:${versions.jsonPath}")
+    implementation(libs.json.path.assert)
     implementation(libs.hamcrest)
     implementation(libs.tika.core)
     implementation(libs.jakarta.injectApi)
