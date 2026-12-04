@@ -59,7 +59,7 @@ Meta:
     @feature login
 
 Scenario: Verify login
-Then the page title is equal to `Dashboard`
+Then page title is equal to `Dashboard`
 ----
 
 === Scenario-level Meta
@@ -92,7 +92,7 @@ GivenStories: /story/precondition/setup-user.story
 
 Scenario: Verify user profile page
 Given I am on page with URL `${base-url}/profile`
-Then the page title contains the text `Profile`
+Then page title contains `Profile`
 ----
 
 === Scenario-level GivenStories
@@ -116,25 +116,38 @@ It is possible to run only specific scenarios from a given story using an anchor
 Scenario: Verify order history
 GivenStories: /story/precondition/setup-data.story#{id:create-order}
 Given I am on page with URL `${base-url}/orders`
-Then the page title contains the text `Orders`
+Then page title contains `Orders`
 ----
 
 In this case, only the scenario with `@id create-order` meta tag from `setup-data.story` will be executed.
 
 === Parameterized GivenStories
 
-`GivenStories` can be parameterized to run specific examples from the given story using row indices:
+`GivenStories` can be parameterized using zero-based row indices from the calling scenario's `Examples` table:
 
+.Calling story
 [source,gherkin]
 ----
 Scenario: Verify parameterized preconditions
 GivenStories: /story/precondition/setup.story#{0},
               /story/precondition/setup.story#{2}
 Given I am on page with URL `${base-url}/dashboard`
-Then the page title contains the text `Dashboard`
+Then page title contains `Dashboard`
+Examples:
+|setup-url                       |
+|https://example.com/setup/first |
+|https://example.com/setup/second|
+|https://example.com/setup/third |
 ----
 
-This will run the first and third examples from the `setup.story` file.
+.setup.story
+[source,gherkin]
+----
+Scenario: Set up a precondition
+Given I am on page with URL `<setup-url>`
+----
+
+The calling scenario runs once. Before its steps, `setup.story` runs twice: once with the first row and once with the third row of the calling scenario's table.
 
 === Multiple GivenStories
 
@@ -163,7 +176,7 @@ Given I am on page with URL `https://example.com/login`
 When I enter `user@example.com` in field located by `id(email)`
 When I enter `password123` in field located by `id(password)`
 When I click on element located by `id(loginButton)`
-Then the page title is equal to `Dashboard`
+Then page title is equal to `Dashboard`
 ----
 
 A story file can contain multiple scenarios, and they are executed sequentially within the story.
@@ -182,7 +195,7 @@ Scenario: Verify search functionality with different queries
 Given I am on page with URL `https://example.com/search`
 When I enter `<query>` in field located by `id(searchInput)`
 When I click on element located by `id(searchButton)`
-Then the page title contains the text `<expected-title>`
+Then page title contains `<expected-title>`
 Examples:
 |query     |expected-title  |
 |VIVIDUS   |Search: VIVIDUS |
@@ -202,13 +215,13 @@ Examples:
 |dev        |https://dev.example.com    |
 |staging    |https://staging.example.com|
 
-Scenario: Verify home page on ${environment}
-Given I am on page with URL `${base-url}`
-Then the page title is equal to `Home`
+Scenario: Verify home page
+Given I am on page with URL `<base-url>`
+Then page title is equal to `Home`
 
-Scenario: Verify login page on ${environment}
-Given I am on page with URL `${base-url}/login`
-Then the page title is equal to `Login`
+Scenario: Verify login page
+Given I am on page with URL `<base-url>/login`
+Then page title is equal to `Login`
 ----
 
 In this example, both scenarios will be executed two times: once with the `dev` data row and once with the `staging` data row.
