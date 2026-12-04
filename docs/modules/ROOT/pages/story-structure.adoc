@@ -263,14 +263,14 @@ Scope: SCENARIO
 When I click on element located by `id(logoutButton)`
 
 Scenario: Verify user list is displayed
-Then number of elements found by `css(.user-row)` is greater than `0`
+Then number of elements found by `className(user-row)` is greater than `0`
 
 Scenario: Verify user search by role
 Meta:
     @requirementId 5678
 When I enter `<role>` in field located by `id(roleFilter)`
 When I click on element located by `id(filterButton)`
-Then number of elements found by `css(.user-row)` is greater than `0`
+Then number of elements found by `className(user-row)` is greater than `0`
 Examples:
 |role  |
 |admin |
