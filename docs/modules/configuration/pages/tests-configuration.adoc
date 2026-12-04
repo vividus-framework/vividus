@@ -24,6 +24,21 @@ configuration.suites=testSuite,anotherDir/anotherTestSuite
 ----
 VIVIDUS suite consists of the unlimited number of batches. In its turn the batch consists of any number of stories represented by the files with `*.story` extension. The batches are run sequentially, while the stories in the batch are run in parallel.
 
+A suite address may be a nested path, e.g. `env/shop_name`. In this case all the `\*.properties` files located in the `properties/suite/env` and `properties/suite/env/shop_name` directories are loaded and merged into a single suite. This allows to keep common properties in the parent directory and override particular ones in the nested directory. The error is thrown only if no `\*.properties` file is found in the deepest directory of the address, e.g. `properties/suite/env/shop_name`, while the absence of properties in the intermediate directories, e.g. `properties/suite/env`, is allowed.
+
+[source,dir,subs=attributes+]
+----
+└─ src/main/resources/properties
+                            └─  suite <1>
+                                    ├─ env <2>
+                                        └─ shop_name <3>
+                                                └─ suite.properties <4>
+----
+<1> Suite directory which contains all the suites properties;
+<2> General type of the suites;
+<3> A particular suite;
+<4> The deepest directory of the suite address, it must contain at least one `\*.properties` file;
+
 The suites are loaded one by one starting from the last one in the sequence, in other words, the values of the properties defined in the first suite will take precedence over the values of the same properties defined in all subsequent suites. If any of the suites in the sequence is not found (i.e. no `\*.properties` file is present at the given path), the error will be thrown and the execution will be stopped. However if suites property is empty (`configuration.suites=`) and no suite is configured in the root (i.e no files can be found by `/properties/suite/*.properties` pattern), no error will be thrown and the execution will be continued.
 
 The following properties are used to configure batches (VIVIDUS doesn't provide any default batch configuration out of the box). `batch-number` is one-based batch index.
@@ -32,7 +47,7 @@ NOTE: The properties marked with *bold* are mandatory.
 
 [cols="2,1,2", options="header"]
 |===
-|Property
+|Property Name
 |Default value
 |Description
 
@@ -62,7 +77,7 @@ NOTE: The properties marked with *bold* are mandatory.
 
 |`batch-<batch-number>.fail-fast`
 |`false`
-|If `true` and any failure is occurred during the batch execution, the subsequent batches will not be executed.
+|If `true` and any failure occurs during the batch execution, the subsequent batches will not be executed.
 
 |`batch-<batch-number>.story.fail-fast`
 |`<empty>`
@@ -151,8 +166,8 @@ e.g., `0`, `#`, specify the way indices are displayed.
 |Available formats of the output files with test execution results
 
 |`statistics.print-failures`
-|`false`
-|If set to `true` prints table of failures including: story, scenario, step and error message
+|`true`
+|If set to `true` prints failures in a tree-like structure including: story, scenario, step and error message
 
 |`report.text-length-diff-threshold`
 |`100`
@@ -162,6 +177,47 @@ e.g., `0`, `#`, specify the way indices are displayed.
 |<empty>
 |Paths to the composite steps e.g. `steps/*.steps`
 |===
+
+==== Parallel Story Execution
+
+Stories within a batch are executed in parallel using the number of threads specified by the `batch-<batch-number>.threads` property. By default, stories run sequentially (1 thread). Increasing the thread count can significantly reduce test execution time.
+
+.suite.properties: Running stories in 2 batches with different parallelism levels
+[source,properties]
+----
+batch-1.resource-location=story/api
+batch-1.threads=5
+batch-1.name=API Tests
+
+batch-2.resource-location=story/ui
+batch-2.threads=2
+batch-2.name=UI Tests
+----
+
+In this example:
+
+* `batch-1` runs API test stories from the `story/api` folder using `5` parallel threads. Since API tests are generally stateless, a higher level of parallelism can be used.
+* `batch-2` runs UI test stories from the `story/ui` folder using `2` parallel threads. UI tests may require more resources per thread, so a lower parallelism level is configured.
+* `batch-1` runs first, and only after it completes, `batch-2` starts (batches always run sequentially).
+
+[IMPORTANT]
+====
+When running stories in parallel, make sure:
+
+* Stories do not depend on each other's state or execution order.
+* Shared resources (e.g. database records, user sessions) are properly isolated across threads.
+* The `story` xref:commons:variables.adoc[variable scope] is thread-safe, but the `next_batches` and `global` scopes are shared.
+====
+
+.suite.properties: Running all stories from a single folder with 3 threads
+[source,properties]
+----
+batch-1.resource-location=story/regression
+batch-1.threads=3
+batch-1.story.execution-timeout=PT30M
+----
+
+The `story.execution-timeout` property limits how long each individual story can run. This is useful in parallel execution to prevent a single slow story from blocking a thread indefinitely.
 
 === Profiles
 
@@ -250,6 +306,25 @@ configuration.environments=dev
 
 Environment variables can also be declared in multiple files. Define common and specific properties for your environments and take the xref:configuration:tests-configuration.adoc#_profiles_setup[same approach] of reusing and separating values.
 
+The environment address may be a nested path, e.g. `env/shop_name`. In this case all the `\*.properties` files located in the `properties/environment/env` and `properties/environment/env/shop_name` directories are loaded and merged into a single environment. The deepest directory of the address must contain at least one `\*.properties` file, while the absence of properties in the intermediate directories is allowed. Files from the parent directory are loaded first, so the values defined in the nested directory override the ones inherited from the parent. The error is thrown only if no `\*.properties` file is found in the deepest directory of the address.
+
+[source,dir,subs=attributes+]
+----
+└─ src/main/resources/properties
+                            └─  environment <1>
+                                    ├─ env <2>
+                                        └─ shop_name <3>
+                                                └─ environment.properties <4>
+----
+<1> Environment directory which contains all the environments properties;
+<2> General type of the environments;
+<3> A particular environment;
+<4> The deepest directory of the environment address, it must contain at least one `\*.properties` file;
+
+Multiple environments can be selected at once by separating their addresses with a comma, e.g. `configuration.environments=common,dev`. As well as the suites, environments are loaded one by one starting from the last one in the sequence, in other words, the values of the properties defined in the first environment take precedence over the values of the same properties defined in all subsequent environments. Every environment is loaded independently, i.e. the parent `\*.properties` files are re-read for each environment in the sequence, and the properties loaded later overwrite the keys already set, including keys set to an empty value.
+
+An environment can be marked as optional by appending `?` to it, e.g. `configuration.environments=common,local?`. In this case VIVIDUS tries to load properties from the path without the trailing `?` and continues execution if no `\*.properties` files are found.
+
 === Configuration sets
 
 Configuration set simplifies reusage of pre-defined combinations of profiles/suites/environments. Users are allowed to define multiple configuration sets. Only one configuration set can be used during a test run.
@@ -292,7 +367,7 @@ JSON file should contain a valid JSON. If JSON is not valid known issues will be
 
 [cols="2,1,2", options="header"]
 |===
-|Property
+|Property Name
 |Default value
 |Description
 
@@ -508,7 +583,6 @@ to make the filtering process more dynamic by using variables initialized during
 |`@skip`
 |Used to exclude particular scenarios from the test execution
 |===
-
 
 === 2D tags (@key  value)
 [cols="1,1,3,1", options="header"]

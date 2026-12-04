@@ -258,7 +258,6 @@ When I filter blobs by:
 in container `vividus` of storage account `testaccount` and save result to story variable `imagePathList`
 ----
 
-
 == File share
 
 === Configuration

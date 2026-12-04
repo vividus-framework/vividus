@@ -5,8 +5,8 @@ title: VIVIDUS
 asciidoc:
   attributes:
     release-version: 'false'
-    base-version: 0.6.17
-    current-version: 0.6.17-SNAPSHOT
+    base-version: 0.7.0
+    current-version: 0.7.0-SNAPSHOT
     source-language: asciidoc@
     xrefstyle: short@
     listing-caption: Example@

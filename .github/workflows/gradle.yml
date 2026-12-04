@@ -34,13 +34,13 @@ jobs:
 
     steps:
     - name: Checkout (including submodules and tags)
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
 
     - name: Cache ~/.gradle/caches
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: ~/.gradle/caches
         key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
@@ -48,7 +48,7 @@ jobs:
           ${{ runner.os }}-gradle-caches-
 
     - name: Cache ~/.gradle/wrapper
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: ~/.gradle/wrapper
         key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
@@ -57,7 +57,7 @@ jobs:
 
     - name: Cache tests history
       if: github.ref == 'refs/heads/master' && matrix.platform == 'ubuntu-latest'
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         save-always: true
         path: vividus-tests/output/history
@@ -66,7 +66,7 @@ jobs:
           tests-history-cache-
 
     - name: Set up JDK 25
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 25
@@ -89,21 +89,21 @@ jobs:
 
     - name: Publish unit and integration tests reports
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Unit and Integration Tests - Reports - ${{ matrix.platform }}
         path: vividus/output/reports/tests
 
     - name: Upload coverage to Codecov
       if: ${{ !github.event.pull_request.head.repo.fork || github.ref == 'refs/heads/master'}}
-      uses: codecov/codecov-action@v5.5.2
+      uses: codecov/codecov-action@v7
       with:
         fail_ci_if_error: true
         token: ${{ secrets.CODECOV_TOKEN }}
 
     - name: Upload coverage to Codecov
       if: ${{ github.event.pull_request.head.repo.fork }}
-      uses: codecov/codecov-action@v5.5.2
+      uses: codecov/codecov-action@v7
 
     - name: SonarQube Cloud analysis
       if: matrix.platform == 'ubuntu-latest'
@@ -128,7 +128,7 @@ jobs:
 
     - name: Publish integration tests report
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Integration Tests - Report - ${{ matrix.platform }}
         path: vividus-tests/output/reports/allure
@@ -173,7 +173,7 @@ jobs:
 
     - name: Publish Playwright integration tests report
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Playwright Integration Tests - Report - ${{ matrix.platform }}
         path: vividus-tests/output/reports/allure
@@ -197,9 +197,24 @@ jobs:
         AZURE_COSMOS_DB_KEY: ${{ secrets.AZURE_COSMOS_DB_KEY }}
         GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
         LIGHTHOUSE_API_KEY: ${{ secrets.LIGHTHOUSE_API_KEY }}
+        CLOUDAMQP_USERNAME: ${{ secrets.CLOUDAMQP_USERNAME }}
+        CLOUDAMQP_PASSWORD: ${{ secrets.CLOUDAMQP_PASSWORD }}
+        NEWRELIC_ACCOUNT_ID: ${{ secrets.NEWRELIC_ACCOUNT_ID }}
+        NEWRELIC_API_KEY: ${{ secrets.NEWRELIC_API_KEY }}
       shell: bash
       run: |
         if [[ -n $BROWSERSTACK_USER && -n $BROWSERSTACK_KEY && -n $APPLITOOLS_READ_KEY && -n $APPLITOOLS_READ_KEY && -n $MONGODB_USERNAME && -n $MONGODB_PASSWORD && -n $AWS_ACCESS_KEY_ID && -n $AWS_SECRET_ACCESS_KEY && -n $AWS_REGION && -n $AZURE_CLIENT_ID && -n $AZURE_CLIENT_SECRET && -n $AZURE_TENANT_ID && -n $AZURE_SUBSCRIPTION_ID && -n $AZURE_COSMOS_DB_KEY && -n $GMAIL_PASSWORD ]]; then
+            newrelic_args=()
+            if [[ -n $NEWRELIC_ACCOUNT_ID && -n $NEWRELIC_API_KEY ]]; then
+                newrelic_args+=(
+                    -Pvividus.newrelic.enabled=true
+                    "-Pvividus.newrelic.endpoint=https://insights-collector.eu01.nr-data.net/v1/accounts/${NEWRELIC_ACCOUNT_ID}/events"
+                    "-Pvividus.newrelic.api-key=${NEWRELIC_API_KEY}"
+                    "-Pvividus.newrelic.run-id=${GITHUB_RUN_ID}"
+                )
+            else
+                echo No NEWRELIC_ACCOUNT_ID and/or NEWRELIC_API_KEY, New Relic publishing is skipped
+            fi
             ./gradlew :vividus-tests:debugStories -Pvividus.configuration-set.active=system \
                                                   -Pvividus.selenium.grid.username=${BROWSERSTACK_USER} \
                                                   -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
@@ -224,14 +239,17 @@ jobs:
                                                   -Pvividus.notifications.mail.password=${GMAIL_PASSWORD} \
                                                   -Pvividus.notifications.mail.from=vividus.team@gmail.com \
                                                   -Pvividus.notifications.mail.recipient="vividus.team@gmail.com, ivan@vividus.dev" \
-                                                  -Pvividus.notifications.mail.security-protocol=SSL
+                                                  -Pvividus.notifications.mail.security-protocol=SSL \
+                                                  -Pvividus.rabbitmq.cloudamqp.username=${CLOUDAMQP_USERNAME} \
+                                                  -Pvividus.rabbitmq.cloudamqp.password=${CLOUDAMQP_PASSWORD} \
+                                                  "${newrelic_args[@]}"
         else
             echo No passwords/access keys are available, skipping system tests
         fi
 
     - name: Publish system tests report
       if: matrix.platform == 'ubuntu-latest' && always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: System Tests - Report
         path: vividus-tests/output/reports/allure
@@ -256,28 +274,6 @@ jobs:
                                               -Pvividus.configuration.suites= \
                                               -Pvividus.batch-1.resource-location=story/web/permissions \
                                               -Pvividus.batch-1.meta-filters="groovy: !targetPlatform"
-
-
-    - name: LambdaTest - Desktop - Web - System tests
-      if: matrix.platform == 'macos-latest'
-      env:
-        LAMBDATEST_USER: ${{ secrets.LAMBDATEST_USER }}
-        LAMBDATEST_KEY: ${{ secrets.LAMBDATEST_KEY }}
-      shell: bash
-      run: |
-        if [[ -n $LAMBDATEST_USER && -n $LAMBDATEST_KEY ]]; then
-          declare -a profiles=( iexplore chrome firefox edge safari )
-          for profile in "${profiles[@]}"; do
-            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.environments= \
-                                                  -Pvividus.configuration.suites=health_check \
-                                                  -Pvividus.configuration.profiles=lambdatest/web,web/desktop/${profile} \
-                                                  -Pvividus.selenium.grid.username=${LAMBDATEST_USER} \
-                                                  -Pvividus.selenium.grid.password=${LAMBDATEST_KEY} \
-                                                  -Pvividus.selenium.grid.capabilities.LT\:Options.build="VIVIDUS System Tests"
-          done
-        else
-            echo No LAMBDATEST_USER and/or LAMBDATEST_KEY, LambdaTest integration tests will be skipped
-        fi
 
     - name: SauceLabs - Desktop - Web - System tests
       if: matrix.platform == 'ubuntu-latest'
@@ -421,7 +417,7 @@ jobs:
 
     - name: Login to Docker Hub
       if: (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/release-')) && matrix.platform == 'ubuntu-latest'
-      uses: docker/login-action@v3
+      uses: docker/login-action@v4
       with:
         username: ${{ secrets.DOCKERHUB_USERNAME }}
         password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -435,13 +431,13 @@ jobs:
 
     steps:
     - name: Checkout (including submodules and tags)
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
 
     - name: Restore cached ~/.gradle/caches
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: ~/.gradle/caches
         key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
@@ -449,7 +445,7 @@ jobs:
           ${{ runner.os }}-gradle-caches-
 
     - name: Restore cached ~/.gradle/wrapper
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: ~/.gradle/wrapper
         key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
@@ -457,7 +453,7 @@ jobs:
           ${{ runner.os }}-gradle-wrapper-
 
     - name: Restore cached tests history
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: vividus-tests/output/history
         key: kafka-tests-history-cache-${{ github.sha }}
@@ -471,7 +467,7 @@ jobs:
         kafka-topics: "vividus-topic,1"
 
     - name: Set up JDK 25
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 25
@@ -498,35 +494,113 @@ jobs:
 
     - name: Publish system Kafka tests report
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: System Kafka Tests - Report
         path: vividus-tests/output/reports/allure
 
     - name: Cache tests history
       if: always() && github.ref == 'refs/heads/master'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: vividus-tests/output/history
         key: kafka-tests-history-cache-${{ github.sha }}
         restore-keys: |
           kafka-tests-history-cache-
 
+
+  system-winrm-tests:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+    - name: Checkout (including submodules and tags)
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+        fetch-depth: 0
+
+    - name: Restore cached ~/.gradle/caches
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.gradle/caches
+        key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-caches-
+
+    - name: Restore cached ~/.gradle/wrapper
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-wrapper-
+
+    - name: Configure WinRM and create test user
+      shell: powershell
+      run: |
+        winrm quickconfig -q -force
+        Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value $true
+        Set-Item -Path WSMan:\localhost\Service\AllowUnencrypted -Value $true
+        net user WinRMTest "WinRM_TstP@ss1" /add /passwordchg:no /expires:never
+        net localgroup Administrators WinRMTest /add
+
+    - name: Set up JDK 25
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: 25
+
+    - name: System WinRM tests
+      shell: bash
+      env:
+        WINRM_PASS: WinRM_TstP@ss1
+      run: |
+        ./gradlew :vividus-tests:debugStories -Pvividus.configuration.environments= \
+                                              -Pvividus.configuration.suites= \
+                                              -Pvividus.configuration.profiles= \
+                                              -Pvividus.batch-1.resource-location=story/system/winrm \
+                                              -Pvividus.winrm.server.winrm-server.address=localhost:5985 \
+                                              -Pvividus.winrm.server.winrm-server.username=WinRMTest \
+                                              -Pvividus.winrm.server.winrm-server.password=${WINRM_PASS} \
+                                              -Pvividus.winrm.server.winrm-server.authentication-scheme=Basic \
+                                              -Pvividus.winrm.server.winrm-server.disable-certificate-checks=true \
+                                              -Pvividus.variables.winrm-server-address=\${winrm.server.winrm-server.address} \
+                                              -Pvividus.variables.winrm-server-username=\${winrm.server.winrm-server.username} \
+                                              -Pvividus.variables.winrm-server-password=\${winrm.server.winrm-server.password} \
+                                              -Pvividus.variables.winrm-server-authentication-scheme=\${winrm.server.winrm-server.authentication-scheme} \
+                                              -Pvividus.allure.executor.name="Github Actions (Vividus)" \
+                                              -Pvividus.allure.executor.type=github \
+                                              -Pvividus.allure.executor.url=https://github.com/vividus-framework/vividus/actions \
+                                              -Pvividus.allure.executor.build-order=${GITHUB_RUN_ID} \
+                                              -Pvividus.allure.executor.build-name="System WinRM Tests ${GITHUB_RUN_ID}" \
+                                              -Pvividus.allure.executor.build-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
+                                              -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
+                                              -Pvividus.allure.executor.report-name="System WinRM tests report"
+
+    - name: Publish system WinRM tests report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: System WinRM Tests - Report
+        path: vividus-tests/output/reports/allure
+
   system-mobile-tests-on-saucelabs:
     if: github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'
     env:
-      TEST_APP_VERSION: 0.6.0
+      TEST_APP_VERSION: 0.7.0
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout (including submodules and tags)
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Restore cached ~/.gradle/caches
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/caches
           key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
@@ -534,7 +608,7 @@ jobs:
             ${{ runner.os }}-gradle-caches-
 
       - name: Restore cached ~/.gradle/wrapper
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
@@ -542,7 +616,7 @@ jobs:
             ${{ runner.os }}-gradle-wrapper-
 
       - name: Restore cached tests history
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: vividus-tests/output/history
           key: mobile-tests-on-saucelabs-history-cache-${{ github.sha }}
@@ -550,10 +624,13 @@ jobs:
             mobile-tests-on-saucelabs-history-cache-
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: 25
+
+      - name: Warm up VIVIDUS test site
+        run: curl https://vividus-test-site-a92k.onrender.com/ &
 
       - name: SauceLabs - Tablet - Web - System tests
         env:
@@ -605,13 +682,12 @@ jobs:
                                                 -Pvividus.allure.executor.build-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs iOS System tests report" \
-                                                -Pvividus.variables.app-url=storage:filename=vividus-test-app-ios-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true \
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-ios-$TEST_APP_VERSION.zip \
                                                 -Pvividus.ui.context.self-healing=true
 
       - name: SauceLabs - iOS - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: SauceLabs - System Tests - Report - iOS
           path: vividus-tests/output/reports/sl-ios-allure
@@ -640,11 +716,11 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs iOS Proxy tests report" \
                                                 -Pvividus.saucelabs.sauce-connect.command-line-arguments="--proxy-localhost --no-ssl-bump-domains example.com" \
-                                                -Pvividus.variables.app-url=storage:filename=vividus-test-app-ios-$TEST_APP_VERSION.zip
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-ios-$TEST_APP_VERSION.zip
 
       - name: SauceLabs - iOS Proxy - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: SauceLabs - System Tests With Proxy - Report - iOS
           path: vividus-tests/output/reports/sl-ios-proxy-allure
@@ -670,12 +746,11 @@ jobs:
                                                 -Pvividus.allure.executor.build-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs Android System tests report" \
-                                                -Pvividus.variables.app-url=storage:filename=vividus-test-app-android-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-android-$TEST_APP_VERSION.zip \
 
       - name: SauceLabs - Android - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: SauceLabs - System Tests - Report - Android
           path: vividus-tests/output/reports/sl-android-allure
@@ -704,18 +779,18 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs Android Proxy tests report" \
                                                 -Pvividus.saucelabs.sauce-connect.command-line-arguments="--proxy-localhost --no-ssl-bump-domains example.com" \
-                                                -Pvividus.variables.app-url=storage:filename=vividus-test-app-android-$TEST_APP_VERSION.zip
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=storage:filename=vividus-test-app-android-$TEST_APP_VERSION.zip
 
       - name: SauceLabs - Android Proxy - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: SauceLabs - System Tests With Proxy - Report - Android
           path: vividus-tests/output/reports/sl-android-proxy-allure
 
       - name: Cache tests history
         if: always() && github.ref == 'refs/heads/master'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: vividus-tests/output/history
           key: mobile-tests-on-saucelabs-history-cache-${{ github.sha }}
@@ -728,13 +803,13 @@ jobs:
 
     steps:
       - name: Checkout (including submodules and tags)
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Restore cached ~/.gradle/caches
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/caches
           key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
@@ -742,7 +817,7 @@ jobs:
             ${{ runner.os }}-gradle-caches-
 
       - name: Restore cached ~/.gradle/wrapper
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
@@ -750,7 +825,7 @@ jobs:
             ${{ runner.os }}-gradle-wrapper-
 
       - name: Restore cached tests history
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: vividus-tests/output/history
           key: tests-on-browserstack-history-cache-${{ github.sha }}
@@ -758,10 +833,13 @@ jobs:
             tests-on-browserstack-history-cache-
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: 25
+
+      - name: Warm up VIVIDUS test site
+        run: curl -v https://vividus-test-site-a92k.onrender.com/
 
       - name: BrowserStack - Mobile - Web - System tests
         env:
@@ -776,7 +854,9 @@ jobs:
                                                 -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
                                                 -Pvividus.configuration.suites= \
                                                 -Pvividus.batch-1.resource-location=story/web/permissions \
-                                                -Pvividus.batch-1.meta-filters="groovy: !targetPlatform || targetPlatform == 'ios'"
+                                                -Pvividus.batch-1.meta-filters="groovy: !targetPlatform || targetPlatform == 'ios'" \
+                                                -Pvividus.allure.history-directory=output/history/bs-mobile-web-iphone-system-tests \
+                                                -Pvividus.allure.report-directory=output/reports/bs-mobile-web-iphone-allure
           ./gradlew :vividus-tests:debugStories -Pvividus.configuration.profiles=browserstack/web/phone,web/phone/android \
                                                 -Pvividus.selenium.grid.capabilities.bstack\:options.deviceName="Samsung Galaxy S23 Ultra" \
                                                 -Pvividus.selenium.grid.capabilities.bstack\:options.appiumVersion=2.4.1 \
@@ -784,7 +864,23 @@ jobs:
                                                 -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
                                                 -Pvividus.configuration.suites= \
                                                 -Pvividus.batch-1.resource-location=story/web/permissions \
-                                                -Pvividus.batch-1.meta-filters="groovy: !targetPlatform || targetPlatform == 'android'"
+                                                -Pvividus.batch-1.meta-filters="groovy: !targetPlatform || targetPlatform == 'android'" \
+                                                -Pvividus.allure.history-directory=output/history/bs-mobile-web-android-system-tests \
+                                                -Pvividus.allure.report-directory=output/reports/bs-mobile-web-android-allure
+
+      - name: BrowserStack - Mobile - Web - Publish system tests report - iPhone
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: BrowserStack - System Tests - Report - Mobile Web iPhone
+          path: vividus-tests/output/reports/bs-mobile-web-iphone-allure
+
+      - name: BrowserStack - Mobile - Web - Publish system tests report - Android
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: BrowserStack - System Tests - Report - Mobile Web Android
+          path: vividus-tests/output/reports/bs-mobile-web-android-allure
 
       - name: BrowserStack - Desktop - Web - System tests
         env:
@@ -798,7 +894,9 @@ jobs:
                                                   -Pvividus.configuration.suites=health_check \
                                                   -Pvividus.selenium.grid.username=${BROWSERSTACK_USER} \
                                                   -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
-                                                  -Pvividus.selenium.grid.capabilities.bstack\:options.buildName="VIVIDUS BrowserStack Integration Tests"
+                                                  -Pvividus.selenium.grid.capabilities.bstack\:options.buildName="VIVIDUS BrowserStack Integration Tests" \
+                                                  -Pvividus.allure.history-directory=output/history/bs-desktop-web-${profile}-system-tests \
+                                                  -Pvividus.allure.report-directory=output/reports/bs-desktop-web-allure/${profile}
           done
           declare -a geolocationProfiles=( chrome edge )
           for profile in "${geolocationProfiles[@]}"; do
@@ -810,8 +908,17 @@ jobs:
                                                   -Pvividus.batch-1.meta-filters="groovy: !targetPlatform" \
                                                   -Pvividus.selenium.grid.username=${BROWSERSTACK_USER} \
                                                   -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
-                                                  -Pvividus.selenium.grid.capabilities.bstack\:options.buildName="VIVIDUS BrowserStack Integration Tests"
+                                                  -Pvividus.selenium.grid.capabilities.bstack\:options.buildName="VIVIDUS BrowserStack Integration Tests" \
+                                                  -Pvividus.allure.history-directory=output/history/bs-desktop-web-${profile}-system-tests \
+                                                  -Pvividus.allure.report-directory=output/reports/bs-desktop-web-allure/${profile}
           done
+
+      - name: BrowserStack - Desktop - Web - Publish system tests report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: BrowserStack - System Tests - Report - Desktop Web
+          path: vividus-tests/output/reports/bs-desktop-web-allure
 
       - name: BrowserStack - iOS - Mobile App - Run system tests
         env:
@@ -837,7 +944,7 @@ jobs:
                                                 -Pvividus.allure.executor.build-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="BrowserStack iOS System tests report" \
-                                                -Pvividus.variables.app-url=bs://82304ee9907f4ceb4c5db09519f0d45ee537f449 \
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=bs://82304ee9907f4ceb4c5db09519f0d45ee537f449 \
                                                 -Pvividus.notifications.base.comment="VIVIDUS CI - BrowserStack iOS System Tests" \
                                                 -Pvividus.notifications.base.report-link=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.notifications.base.project=vividus-tests \
@@ -851,7 +958,7 @@ jobs:
 
       - name: BrowserStack - iOS - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: BrowserStack - System Tests - Report - iOS
           path: vividus-tests/output/reports/bs-ios-allure
@@ -878,37 +985,37 @@ jobs:
                                                 -Pvividus.allure.executor.build-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="BrowserStack Android System tests report" \
-                                                -Pvividus.variables.app-url=bs://eaff5d456dfeca3e1a10e8a654d368f4c8cc8010
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=bs://eaff5d456dfeca3e1a10e8a654d368f4c8cc8010
 
       - name: BrowserStack - Android - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: BrowserStack - System Tests - Report - Android
           path: vividus-tests/output/reports/bs-android-allure
 
       - name: Cache tests history
         if: always() && github.ref == 'refs/heads/master'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: vividus-tests/output/history
           key: tests-on-browserstack-history-cache-${{ github.sha }}
           restore-keys: |
             tests-on-browserstack-history-cache-
 
-  system-mobile-tests-on-mobitru:
+  system-tests-on-lambdatest:
     if: github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout (including submodules and tags)
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Restore cached ~/.gradle/caches
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/caches
           key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
@@ -916,7 +1023,59 @@ jobs:
             ${{ runner.os }}-gradle-caches-
 
       - name: Restore cached ~/.gradle/wrapper
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-wrapper-
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Warm up VIVIDUS test site
+        run: curl -v https://vividus-test-site-a92k.onrender.com/
+
+      - name: LambdaTest - Desktop - Web - System tests
+        env:
+          LAMBDATEST_USER: ${{ secrets.LAMBDATEST_USER }}
+          LAMBDATEST_KEY: ${{ secrets.LAMBDATEST_KEY }}
+        shell: bash
+        run: |
+          declare -a profiles=( iexplore chrome firefox edge safari )
+          for profile in "${profiles[@]}"; do
+            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.environments= \
+                                                  -Pvividus.configuration.suites=health_check \
+                                                  -Pvividus.configuration.profiles=lambdatest/web,web/desktop/${profile} \
+                                                  -Pvividus.selenium.grid.username=${LAMBDATEST_USER} \
+                                                  -Pvividus.selenium.grid.password=${LAMBDATEST_KEY} \
+                                                  -Pvividus.selenium.grid.capabilities.LT\:Options.build="VIVIDUS System Tests"
+          done
+
+  system-mobile-tests-on-mobitru:
+    if: github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (including submodules and tags)
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Restore cached ~/.gradle/caches
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-caches-
+
+      - name: Restore cached ~/.gradle/wrapper
+        uses: actions/cache/restore@v6
         with:
           path: ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-wrapper-${{ hashFiles('vividus-build-system/**/wrapper/gradle-wrapper.properties') }}
@@ -924,7 +1083,7 @@ jobs:
             ${{ runner.os }}-gradle-wrapper-
 
       - name: Restore cached tests history
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: vividus-tests/output/history
           key: mobile-tests-on-mobitru-history-cache-${{ github.sha }}
@@ -932,10 +1091,13 @@ jobs:
             mobile-tests-on-mobitru-history-cache-
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: 25
+
+      - name: Warm up VIVIDUS test site
+        run: curl -v https://vividus-test-site-a92k.onrender.com/
 
       - name: Mobitru - Android - Mobile - Web - System tests
         env:
@@ -953,7 +1115,7 @@ jobs:
 
       - name: Mobitru - Android - Mobile - Web - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Mobitru - System Tests - Report - Web Android
           path: vividus-tests/output/reports/mt-android-web-allure
@@ -974,7 +1136,7 @@ jobs:
 
       - name: Mobitru - IOS - Mobile - Web - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Mobitru - System Tests - Report - Web IOS
           path: vividus-tests/output/reports/mt-ios-web-allure
@@ -1006,7 +1168,7 @@ jobs:
 
       - name: Mobitru - Android - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Mobitru - System Tests - Report - Android
           path: vividus-tests/output/reports/mt-android-allure
@@ -1038,7 +1200,7 @@ jobs:
 
       - name: Mobitru - iOS - Mobile App - Publish system tests report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Mobitru - System Tests - Report - iOS
           path: vividus-tests/output/reports/mt-ios-allure
@@ -1046,7 +1208,7 @@ jobs:
 
       - name: Cache tests history
         if: always() && github.ref == 'refs/heads/master'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: vividus-tests/output/history
           key: mobile-tests-on-mobitru-history-cache-${{ github.sha }}

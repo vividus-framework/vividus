@@ -11,7 +11,6 @@ include::partial$plugin-installation.adoc[]
 
 include::partial$locator-header.adoc[]
 
-
 === Filter Types
 
 [cols="1,2,2", options="header"]
@@ -34,7 +33,6 @@ a|`tagName(android.widget.TextView)->filter.attribute(text=Hi)` - `android.widge
 `tagName(android.widget.TextView)->filter.attribute(text=)` - `android.widget.TextView` element has the `text` attribute with an empty value
 
 |===
-
 
 === Locator Types
 :locator-strategy: https://appium.io/docs/en/commands/element/find-elements/index.html#selector-strategies
@@ -72,7 +70,6 @@ a|`tagName(android.widget.TextView)->filter.attribute(text=Hi)` - `android.widge
 |See https://appium.github.io/appium-xcuitest-driver/5.6/locator-strategies/[iOS Predicate Syntax] for more details
 |+iosNsPredicate(name BEGINSWITH 'A')+ or +By.iosNsPredicate(name BEGINSWITH 'B')+
 
-
 |===
 
 include::partial$visibility-types.adoc[]
@@ -100,7 +97,6 @@ a|`Android`
 `iOS`
 |Depends on the set profile
 |Defines the mobile OS to use
-
 
 |`mobile-environment.real-device`
 a|`true`
@@ -143,7 +139,6 @@ keyboard. Disable the workaround (`false`) to rely solely on the underlying Appi
 ====
 This workaround may slow down test execution.
 ====
-
 
 |`mobile-environment.device.folder-for-file-upload`
 |`string`
@@ -192,9 +187,9 @@ The profile can be enabled by adding `{android-profile}` to `configuration.profi
 
 The local profiles can be used in conjunction with:
 
- - `{android-profile}`,
- - `{ios-profile}`,
- - `{tvos-profile}`.
+* `{android-profile}`,
+* `{ios-profile}`,
+* `{tvos-profile}`.
 
 ==== `mobile_app/local`
 
@@ -264,7 +259,6 @@ Starts mobile application with capabilities from user's `*.properties` files and
 Given I start mobile application
 ----
 
-
 ==== Start mobile application with capabilities
 
 Starts mobile application with capabilities from user's `*.properties` files and profiles set by a user.
@@ -287,7 +281,6 @@ Given I start mobile application with capabilities:
 |appium:options.clearSystemFiles|false|
 ----
 
-
 ==== Activate mobile application
 
 Activates the existing application on the device/emulator/simulator and moves
@@ -306,7 +299,6 @@ When I activate application with bundle identifier `$packageNameOrBundleId`
 ----
 When I activate application with bundle identifier `com.apple.mobilesafari`
 ----
-
 
 ==== Reinstall mobile application
 
@@ -339,7 +331,6 @@ the step re-uses the current session which significantly improves performance.
 When I reinstall mobile application with bundle identifier `vividus-mobile.app`
 ----
 
-
 ==== Terminate mobile application
 
 Terminates the running application on the device/emulator/simulator and navigates to the home device screen
@@ -357,7 +348,6 @@ When I terminate application with bundle identifier `$bundleId`
 ----
 When I terminate application with bundle identifier `com.apple.mobilesafari`
 ----
-
 
 ==== Close mobile application
 
@@ -385,7 +375,6 @@ When I send mobile application to background for `$period` period
 When I send mobile application to background for `PT5S` period
 Then number of elements found by `accessibilityId(login-button)` is equal to `1`
 ----
-
 
 === Change session settings
 
@@ -428,7 +417,6 @@ When I upload file `images/avatar.png` to device
 Then the avatar icon is displayed with the uploaded image
 ----
 
-
 ==== Upload the file with data to the device
 
 Upload the file with data to the device/emulator/simulator.
@@ -457,7 +445,6 @@ When I upload file with name `message.txt` and data `This is a message` to devic
 Then message file is displayed in file explorer
 ----
 
-
 ==== Delete a file from the device
 
 Deletes a file from the device/emulator/simulator.
@@ -473,6 +460,24 @@ include::partial$mobile-remote-file-path.adoc[]
 [source,gherkin]
 ----
 When I delete file `/sdcard/Pictures/avatar.png` from device
+----
+
+==== Verify a file does not exist on the device
+
+Checks that a file cannot be downloaded from the device.
+
+[source,gherkin]
+----
+Then file `$filePath` does not exist on device
+----
+
+* `$filePath` - The path of the file to check on the device.
+
+.Verify a deleted file
+[source,gherkin]
+----
+When I delete file `/sdcard/Pictures/avatar.png` from device
+Then file `/sdcard/Pictures/avatar.png` does not exist on device
 ----
 
 IMPORTANT: On iOS real device to add or delete photo or video to/from "Camera Roll" you need upload/delete photos or
@@ -498,7 +503,6 @@ include::partial$mobile-remote-file-path.adoc[]
 
 * `$scopes` - xref:commons:variables.adoc#_scopes[The comma-separated set of the variables scopes].
 * `$variableName` - The variable name to store the file content.
-
 
 .Download file
 [source,gherkin]
@@ -543,7 +547,6 @@ When I switch to web view with name that contains `vividustestapp`
 Then number of elements found by `xpath(html)` is equal to `1`
 ----
 
-
 === Switch to mobile native context
 
 Switches context to a mobile native context {hybrid-apps-info}.
@@ -560,7 +563,6 @@ Then number of elements found by `xpath(html)` is equal to `1`
 When I switch to native context
 Then number of elements found by `xpath(html)` is equal to `0`
 ----
-
 
 === Tap on element
 
@@ -583,7 +585,6 @@ When I tap on element located by `$locator`
 ----
 When I tap on element located by `accessibilityId(menu-toggler)`
 ----
-
 
 === Tap on element with duration
 
@@ -609,7 +610,6 @@ When I tap on element located by `$locator` with duration `$duration`
 When I tap on element located by `accessibilityId(menu-toggler)` with duration `PT0.5S`
 ----
 
-
 === Double tap on element
 
 Performs double tap on the element located by the locator.
@@ -629,7 +629,6 @@ When I double tap on element located by `$locator`
 When I double tap on element located by `accessibilityId(increment)`
 ----
 
-
 === Press key
 
 Presses {keys}.
@@ -646,7 +645,6 @@ When I press $key key
 ----
 When I press Home key
 ----
-
 
 === Long press key
 
@@ -666,7 +664,6 @@ When I long press $key key
 ----
 When I long press Home key
 ----
-
 
 === Press keys
 
@@ -691,7 +688,6 @@ When I press keys:
 |$  |
 ----
 
-
 === Type text sequentially
 
 Types the provided text
@@ -711,7 +707,6 @@ When I type text `$text`
 ----
 When I type text `pas1$`
 ----
-
 
 === Type text in a field
 
@@ -746,7 +741,6 @@ When I type `$text` in field located `$locator`
 When I type `Bob` in field located `accessibilityId(username)`
 ----
 
-
 === Type text and keep keyboard opened
 
 Only types text into the element. The keyboard hiding is skipped.
@@ -764,7 +758,6 @@ When I type `$text` in field located `$locator` and keep keyboard opened
 ----
 When I type `Bob` in field located `accessibilityId(username)` and keep keyboard opened
 ----
-
 
 === Clear field
 
@@ -795,7 +788,6 @@ When I clear field located `$locator`
 ----
 When I clear field located `accessibilityId(username)`
 ----
-
 
 === Clear field and keep keyboard open
 
@@ -1007,7 +999,6 @@ When I zoom out context
 When I wait until element located by `xpath(<welcomeMessageXpath>)` appears
 ----
 
-
 === Select date in date picker
 
 Selects a next or previous picker wheel value in date picker
@@ -1031,7 +1022,6 @@ When I select $direction value with `$offset` offset in picker wheel located `$l
 When I select next value with `0.1` offset in picker wheel located `xpath(//XCUIElementTypePickerWheel)->filter.index(3)`
 ----
 
-
 === Recording iOS Performance metrics
 
 Records performance metrics of iOS application. It is based on the Instruments utility distributed by Xcode which provides a number of built-in analyses and measurements.
@@ -1049,8 +1039,8 @@ When I start recording `$instrument` metrics
 When I stop recording `$instrument` metrics and save results to file `$path`
 ----
 
-. `$instrument` - The instrument of Xcode Instruments utility. Some useful instruments: Time Profiler, Leaks, File Activity, etc.
-. `$path` - The path to the file to save an archive with collected data.
+* `$instrument` - The instrument of Xcode Instruments utility. Some useful instruments: Time Profiler, Leaks, File Activity, etc.
+* `$path` - The path to the file to save an archive with collected data.
 
 .Perform profiling during application usage
 [source,gherkin]
@@ -1059,7 +1049,6 @@ When I start recording `Time Profiler` metrics
 !-- set of actions to measure performance
 When I stop recording `Time Profiler` metrics and save results to file `${outputDirectory}/time_profiler.zip`
 ----
-
 
 === Set slider value
 

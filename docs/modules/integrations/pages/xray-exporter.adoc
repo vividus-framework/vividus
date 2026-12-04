@@ -20,7 +20,7 @@ NOTE: The properties marked with *bold* are mandatory.
 [cols="2,1,3", options="header"]
 |===
 
-|Property
+|Property Name
 |Required
 |Description
 
@@ -78,12 +78,55 @@ xray-exporter.project-key=ABBA
 xray-exporter.json-results-directory=/Users/happytester/Repositories/app-tests/output/results/jbehave
 ----
 
-=== Test Execution
+=== Xray Cloud Configuration
+
+By default, VIVIDUS exports results to an on-premise Xray Server (Jira plugin). To export to https://www.getxray.app/[Xray Cloud], enable the cloud mode and provide API credentials.
 
 [cols="2,1,3", options="header"]
 |===
 
 |Property
+|Required
+|Description
+
+|`xray-exporter.cloud.enabled`
+|false
+|Set to `true` to enable Xray Cloud mode (default: `false`)
+
+|*`xray-exporter.cloud.client-id`*
+|true (when cloud is enabled)
+|Xray Cloud API client ID (obtained from the Xray app settings in Jira)
+
+|*`xray-exporter.cloud.client-secret`*
+|true (when cloud is enabled)
+|Xray Cloud API client secret (obtained from the Xray app settings in Jira)
+
+|`xray-exporter.cloud.api-base-url`
+|false
+a|Base URL for the Xray Cloud REST API (the `/api/v2` path is appended automatically). Default: `https://xray.cloud.getxray.app/`.
+
+Override this value when using a regional Xray Cloud deployment, for example:
+* `https://us.xray.cloud.getxray.app/`
+* `https://eu.xray.cloud.getxray.app/`
+
+|===
+
+NOTE: When `xray-exporter.cloud.enabled=true`, the `xray-exporter.jira-instance-key` property is not used.
+
+.application.properties (Xray Cloud example)
+[source,properties]
+----
+xray-exporter.cloud.enabled=true
+xray-exporter.cloud.client-id=<YOUR_CLIENT_ID>
+xray-exporter.cloud.client-secret=<YOUR_CLIENT_SECRET>
+----
+
+=== Test Execution
+
+[cols="2,1,3", options="header"]
+|===
+
+|Property Name
 |Required
 |Description
 
@@ -151,7 +194,7 @@ The Xray is a Jira plugin that uses custom Jira fields for it's data, one of the
 |===
 
 |Index
-|Property
+|Property Name
 |Description
 
 |<<#_manual_test_case_view, 1>>
@@ -179,7 +222,7 @@ jira.<jira instance key placeholder>.fields-mapping.manual-steps=customfield_100
 |===
 
 |Index
-|Property
+|Property Name
 |Description
 
 |<<#_cucumber_test_case_view, 1>>

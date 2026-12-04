@@ -36,6 +36,7 @@ dependencies {
     implementation('com.applitools:eyes-universal-core-alpine:5.75.8')
 
     implementation project(':vividus-plugin-avro')
+    implementation project(':vividus-plugin-aws-cloudwatch')
     implementation project(':vividus-plugin-aws-dynamodb')
     implementation project(':vividus-plugin-aws-kinesis')
     implementation project(':vividus-plugin-aws-lambda')
@@ -78,6 +79,7 @@ dependencies {
     implementation project(':vividus-plugin-xml')
     implementation project(':vividus-plugin-yaml')
 
+    implementation project(':vividus-agent-newrelic')
     implementation project(':vividus-agent-reportportal')
 
     implementation(libs.mysql.connector.j)

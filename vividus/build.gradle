@@ -65,22 +65,20 @@ dependencies {
     implementation(libs.slf4j.julToSlf4j) // JUL to SLF4J bridge
     implementation(libs.slf4j.log4jOverSlf4j) // Log4J 1.x and Reload4J to SLF4J bridge
 
-    implementation platform('org.apache.logging.log4j:log4j-bom:2.25.3')
+    implementation platform('org.apache.logging.log4j:log4j-bom:2.26.1')
     implementation('org.apache.logging.log4j:log4j-api')
     implementation('org.apache.logging.log4j:log4j-core')
     implementation('org.apache.logging.log4j:log4j-slf4j2-impl')
-    annotationProcessor platform('org.apache.logging.log4j:log4j-bom:2.25.3')
+    annotationProcessor platform('org.apache.logging.log4j:log4j-bom:2.26.1')
     annotationProcessor('org.apache.logging.log4j:log4j-core')
 
-    implementation('de.vandermeer:asciitable:0.3.2')
-
     // Meta filters based on Groovy
-    implementation('org.apache.groovy:groovy:5.0.4')
+    implementation('org.apache.groovy:groovy:6.0.0')
 
     // Spring
     implementation platform(libs.spring.bom)
     implementation(libs.spring.context)
-    implementation('org.springframework.vault:spring-vault-core:3.2.0')
+    implementation('org.springframework.vault:spring-vault-core:4.1.2')
 
     implementation(libs.jakarta.injectApi)
     implementation('commons-cli:commons-cli:1.11.0')
@@ -92,10 +90,10 @@ dependencies {
     implementation(libs.apache.commons.codec)
     implementation(libs.hamcrest)
     implementation(libs.guava)
-    implementation('io.github.classgraph:classgraph:4.8.184')
-    implementation('io.github.java-diff-utils:java-diff-utils:4.16')
-    implementation('org.apache.commons:commons-jexl3:3.6.1')
-    implementation('net.datafaker:datafaker:2.5.3')
+    implementation('io.github.classgraph:classgraph:5.0.0')
+    implementation('io.github.java-diff-utils:java-diff-utils:4.18')
+    implementation('org.apache.commons:commons-jexl3:3.7.1')
+    implementation('net.datafaker:datafaker:2.7.0')
 
     compileOnly("com.github.spotbugs:spotbugs-annotations:${spotbugsVersion}")
 
@@ -135,7 +133,7 @@ dependencies {
     systemTestImplementation platform(libs.junit.bom)
     systemTestImplementation(libs.junit.jupiter)
     systemTestRuntimeOnly(libs.junit.platformLauncher)
-    systemTestImplementation platform('org.testcontainers:testcontainers-bom:2.0.3')
+    systemTestImplementation platform('org.testcontainers:testcontainers-bom:2.0.5')
     systemTestImplementation('org.testcontainers:testcontainers')
     systemTestImplementation('org.testcontainers:testcontainers-junit-jupiter')
     systemTestImplementation('org.testcontainers:testcontainers-vault')

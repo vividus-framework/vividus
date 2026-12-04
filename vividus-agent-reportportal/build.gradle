@@ -10,12 +10,12 @@ dependencies {
 
     // ReportPortal
     implementation('com.epam.reportportal:logger-java-log4j:5.4.0')
-    implementation('com.epam.reportportal:agent-java-jbehave:5.5.3') {
+    implementation('com.epam.reportportal:agent-java-jbehave:5.5.6') {
         exclude module: 'jbehave-core'
     }
     implementation platform(libs.slf4j.bom)
     implementation(libs.slf4j.api)
-    implementation("org.vividus:jbehave-core:${versions.jbehave}")
+    implementation(libs.jbehave.core)
 
     testImplementation platform(libs.junit.bom)
     testImplementation(libs.junit.jupiter)

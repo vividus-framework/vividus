@@ -87,7 +87,6 @@ a|`true` +
 |Whether invalid URLs will be rejected silently (where "invalid" means that the URL is not under the base URL, see https://www.sitemaps.org/protocol.html#location[sitemap file location explanation] for more details)
 |===
 
-
 .Usage example
 ----
 Examples:
@@ -99,7 +98,6 @@ Examples:
 `FROM_HEADLESS_CRAWLING` transformer generates table based on the results of headless crawling.
 
 IMPORTANT: The use of `web-application.main-page-url` property for setting of main page for crawling is deprecated and will be removed in VIVIDUS 0.7.0, please see either `mainPageUrl` transformer parameter or `transformer.from-headless-crawling.main-page-url` property.
-
 
 [cols="3,1,1,3", options="header"]
 |===
@@ -391,7 +389,7 @@ Then all resources by selector `$cssSelector` are valid on:$pages
 ----
 
 include::partial$html-locator.adoc[]
-. `$pages` - The pages to validate resources on.
+* `$pages` - The pages to validate resources on.
 
 .Validate resources located by XPath
 [source,gherkin]
@@ -424,7 +422,7 @@ Then all resources by selector `$cssSelector` from $html are valid
 ----
 
 include::partial$html-locator.adoc[]
-. `$html` - HTML document to validate.
+* `$html` - HTML document to validate.
 
 .Validate resources from the current page
 [source,gherkin]

@@ -20,15 +20,14 @@ could be optionally specified using global property `azure.environment`
 
 The supported environments are only:
 
-- `AZURE`
-- `AZURE_CHINA`
-- `AZURE_GERMANY`
-- `AZURE_US_GOVERNMENT`
+* `AZURE`
+* `AZURE_CHINA`
+* `AZURE_GERMANY`
+* `AZURE_US_GOVERNMENT`
 
 ==== Azure subscription selection
 
 Azure subscription must be configured via `AZURE_SUBSCRIPTION_ID` environment variable.
-
 
 === Secrets Management Tools
 
@@ -40,7 +39,7 @@ NOTE: The properties marked with *bold* are mandatory.
 
 [cols="1,1,3", options="header"]
 |===
-|Property name
+|Property Name
 |Default
 |Description
 
@@ -183,7 +182,6 @@ resourceGroups/sample-resource-group/providers/Microsoft.KeyVault/vaults/sample-
 * `$azureResourceBody` - The Azure resource configuration in JSON format.
 * `$apiVersion` - Azure resource provider API version. Note API versions may vary depending on the resource type.
 
-
 .Create linked service in Azure DataFactory
 [source,gherkin]
 ----
@@ -266,7 +264,6 @@ then the resource identifier will be
 resourceGroups/sample-resource-group/providers/Microsoft.KeyVault/vaults/sample-vault
 ----
 * `$apiVersion` - Azure resource provider API version. Note API versions may vary depending on the resource type.
-
 
 .Delete linked service from Azure DataFactory
 [source,gherkin]

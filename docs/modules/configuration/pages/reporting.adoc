@@ -316,7 +316,7 @@ image::linked.png[Link in allure report]
 
 [cols="3,1,2,1", options="header"]
 |===
-|Property name
+|Property Name
 |Meta tag
 |Description
 |Example
@@ -399,9 +399,9 @@ User can add a new tab to the report with custom content in https://www.markdown
 
 === To add Custom Tab
 
-1. Create a *report-plugin/custom-tab* folder in the test project resources directory.
-2. Create a *custom-tab.md* file inside this folder and add your content.
-3. Enable the custom tab by adding the following property `report.tabs.custom-tab.enabled=true`.
+. Create a *report-plugin/custom-tab* folder in the test project resources directory.
+. Create a *custom-tab.md* file inside this folder and add your content.
+. Enable the custom tab by adding the following property `report.tabs.custom-tab.enabled=true`.
 
 === Adding images
 
@@ -437,7 +437,7 @@ All properties are optional, in case if property is not set, no corresponding da
 
 [cols="1,2,2", options="header"]
 |===
-|Property name
+|Property Name
 |Description
 |Example
 
@@ -467,7 +467,7 @@ NOTE: The properties marked with *bold* are mandatory.
 
 [cols="4,3,3", options="header"]
 |===
-|Property name
+|Property Name
 |Description
 |Example
 

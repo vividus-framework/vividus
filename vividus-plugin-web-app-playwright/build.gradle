@@ -16,7 +16,7 @@ dependencies {
 
     api project(':vividus-extension-web-app')
     api project(':vividus-extension-ui')
-    api('com.microsoft.playwright:playwright:1.58.0')
+    api('com.microsoft.playwright:playwright:1.65.1')
 
     compileOnly("com.github.spotbugs:spotbugs-annotations:${spotbugsVersion}")
 
@@ -31,5 +31,4 @@ dependencies {
     testImplementation(libs.mockito.junitJupiter)
     testImplementation(libs.slf4jTest)
     testImplementation(libs.equalsverifier)
-    testImplementation(libs.junitPioneer)
 }

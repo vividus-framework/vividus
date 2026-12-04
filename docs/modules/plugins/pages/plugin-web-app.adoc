@@ -91,12 +91,12 @@ web.driver.<browser>.driver-executable-path=/path/to/driver/executable
 
 where `<browser>` is one of the following values:
 
-- `chrome`
-- `firefox`
-- `safari`
-- `iexplore`
-- `edge`
-- `opera`
+* `chrome`
+* `firefox`
+* `safari`
+* `iexplore`
+* `edge`
+* `opera`
 
 === Configure browser path
 
@@ -113,10 +113,10 @@ web.driver.<browser>.binary-path=/path/to/custom/browser/executable
 
 where `<browser>` is one of the following values:
 
-- `chrome`
-- `firefox`
-- `edge`
-- `opera`
+* `chrome`
+* `firefox`
+* `edge`
+* `opera`
 
 === Configure Basic authentication for Chromium browsers
 It is allowed to add predefined configurations for
@@ -209,7 +209,6 @@ When I compare against baseline with name `inlined-image` from image `#{decodeDa
 |`#{decodeDataUrl(data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==)}`  |`Hello, World!`
 |`#{decodeDataUrl(data:image/png;base64,iVBORw....)}`             |Image binary data.
 |===
-
 
 == xref:commons:variables.adoc[Dynamic variables]
 
@@ -672,7 +671,6 @@ Then dropdown located by `id(colors)` contains options:
 
 IMPORTANT: The item is an option. The state (`true` or `false`) specifies whether the item is selected.
 
-
 ==== Validate the first selected option
 
 Verifies if dropdown located by locator exists and first selected option.
@@ -695,7 +693,6 @@ Then dropdown located `$locator` exists and selected option is `$option`
 ----
 Then dropdown located by `id(colors)` exists and selected option is `Blue`
 ----
-
 
 ==== Add an option to the mutli-select dropdown
 
@@ -723,7 +720,6 @@ When I add `$option` to selection in dropdown located `$locator`
 When I add `Two` to selection in dropdown located by `id(numbers)`
 ----
 
-
 ==== Select the option
 
 Selects option in dropdown
@@ -749,7 +745,6 @@ When I select `$option` in dropdown located `$locator`
 ----
 When I select `Red` in dropdown located by `id(colors)`
 ----
-
 
 === Cookie Steps
 
@@ -1667,6 +1662,8 @@ Then value `50` is selected in slider located by `id(test_slider)`
 
 :selenium: true
 include::partial$common-web-app-mobile-emulation-steps.adoc[conditional="selenium"]
+
+include::partial$common-web-app-network-conditions-steps.adoc[]
 
 === Geolocation emulation
 

@@ -1,11 +1,29 @@
 plugins {
-  id 'org.sonarqube' version '7.2.2.6593'
+  id 'org.sonarqube' version '7.6.0.18749'
 }
 
 ext.buildSystemPath = file("${System.env.VIVIDUS_BUILD_SYSTEM_HOME?:buildSystemRootDir}/${buildSystemVersion}")
 
+apply from: "${buildSystemPath}/gradle/buildscript-repositories.gradle"
 apply from: "${buildSystemPath}/gradle/project.gradle"
 apply from: "${buildSystemPath}/gradle/jacoco.gradle"
+
+spotless {
+    asciidoc {
+        target '**/*.adoc'
+        targetExclude gitignorePatterns
+
+        adocfmt()
+            .normalizeSetextHeadings(true)
+            .collapseConsecutiveBlankLines(false)
+            .normalizeBlockDelimiters(false)
+            .normalizeListBullets(true)
+            .normalizeOrderedListMarkers(true)
+            .ensureHeadingBlankLines(false)
+            .ensureSourceDelimiters(true)
+            .formatTables(false)
+    }
+}
 
 subprojects {
     dependencies {
@@ -15,10 +33,6 @@ subprojects {
             }
             module('commons-logging:commons-logging') {
                 replacedBy('org.slf4j:jcl-over-slf4j', 'Redirect commons-logging logs to SLF4J')
-            }
-            module('org.springframework:spring-jcl') {
-                // https://github.com/spring-projects/spring-framework/issues/20611#issuecomment-453462024
-                replacedBy('org.slf4j:jcl-over-slf4j', 'Use SLF4J over JCL instead of Spring over JCL implementation')
             }
             module('log4j:log4j') {
                 replacedBy('org.slf4j:log4j-over-slf4j', 'Redirect Log4J 1.x logs to SLF4J')
@@ -42,9 +56,6 @@ def publishedSubprojects = subprojects.findAll {
 def libraries = publishedSubprojects.findAll { it.name != 'vividus-bom' }
 configure(libraries) {
     apply from: "${buildSystemPath}/vividus-library-subproject.gradle"
-    java {
-        sourceCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 configure(publishedSubprojects) {
@@ -74,11 +85,3 @@ tasks.register('jacocoAggregatedReport', JacocoReport) {
 }
 
 project.description = 'Vividus'
-
-ext {
-    versions = [
-        jbehave:                '6.0.0-alpha.11',
-        powermock:              'a0be5c4bbe',
-        jsonPath:               '0e32295fde'
-    ]
-}

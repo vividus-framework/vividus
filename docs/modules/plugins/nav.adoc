@@ -1,6 +1,7 @@
 .Plugins
 * Clouds
 ** xref:aws.adoc[AWS]
+*** xref:plugin-aws-cloudwatch.adoc[CloudWatch]
 *** xref:plugin-aws-dynamodb.adoc[DynamoDB]
 *** xref:plugin-aws-kinesis.adoc[Kinesis]
 *** xref:plugin-aws-lambda.adoc[Lambda]
@@ -40,6 +41,7 @@
 * xref:plugin-email.adoc[Email]
 * xref:plugin-lighthouse.adoc[Lighthouse]
 * xref:plugin-kafka.adoc[Kafka]
+* xref:plugin-rabbitmq.adoc[RabbitMQ]
 * xref:plugin-mobile-app.adoc[Mobile Application]
 * xref:plugin-mongodb.adoc[MongoDB]
 * xref:plugin-db.adoc[Relational Database]

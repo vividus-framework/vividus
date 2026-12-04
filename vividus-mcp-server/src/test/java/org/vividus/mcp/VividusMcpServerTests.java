@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ package org.vividus.mcp;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -46,6 +48,32 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 
 class VividusMcpServerTests
 {
+    @Test
+    void shouldBuildSyncServerWithToolSchema()
+    {
+        String property = "value";
+        VividusTool tool = new VividusTool()
+        {
+            @Override
+            public Tool getMcpTool()
+            {
+                return Tool.builder()
+                        .name("test_tool")
+                        .inputSchema(new McpSchema.JsonSchema("object",
+                                Map.of(property, Map.of("type", "string")), List.of(property), null, null, null))
+                        .build();
+            }
+
+            @Override
+            public Object getContent()
+            {
+                return "schema_content";
+            }
+        };
+
+        assertDoesNotThrow(() -> new VividusMcpServer(List.of(tool)).startSyncServer());
+    }
+
     @SuppressWarnings("unchecked")
     @Test
     void shouldStartSyncServer()
@@ -54,7 +82,7 @@ class VividusMcpServerTests
         {
             McpServer.SingleSessionSyncSpecification spec = mock();
             mcpServerMock.when(() -> McpServer.sync(any(StdioServerTransportProvider.class))).thenReturn(spec);
-            when(spec.serverInfo("vividus-mcp-server", "0.6.16")).thenReturn(spec);
+            when(spec.serverInfo("vividus-mcp-server", "0.6.19")).thenReturn(spec);
             when(spec.capabilities(any())).thenReturn(spec);
             ArgumentCaptor<List<SyncToolSpecification>> toolsSpecsCaptor = ArgumentCaptor.forClass(List.class);
             when(spec.tools(toolsSpecsCaptor.capture())).thenReturn(spec);
@@ -83,7 +111,7 @@ class VividusMcpServerTests
         McpSchema.Tool mcpTool = testTool.getMcpTool();
         Tool tool = toolSpec.tool();
         assertEquals(mcpTool, tool);
-        assertNull(tool.inputSchema().properties());
+        assertNull(tool.inputSchema().get("properties"));
         CallToolResult call = toolSpec.callHandler().apply(null, null);
         assertEquals(error, call.isError());
         TextContent textContent = (TextContent) call.content().get(0);

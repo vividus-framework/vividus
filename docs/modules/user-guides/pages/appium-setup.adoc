@@ -13,7 +13,6 @@ Since Appium has a Client/Server Architecture, it is required to install and run
 
 There are two ways of installing Appium server:
 
-
 .Application installation (Appium Desktop)
 [%collapsible]
 ====
@@ -40,21 +39,20 @@ appium
 
 Make sure you have installed:
 
-- https://www.java.com/en/download/manual.jsp[Java]
-- http://developer.android.com/sdk/index.html[Android SDK]
-- https://developer.apple.com/xcode/[Xcode (iOS)]
+* https://www.java.com/en/download/manual.jsp[Java]
+* http://developer.android.com/sdk/index.html[Android SDK]
+* https://developer.apple.com/xcode/[Xcode (iOS)]
 
 And the following environment variables are set:
 
-- JAVA_HOME
-- ANDROID_HOME
+* JAVA_HOME
+* ANDROID_HOME
 
 TIP: You can open "Edit configuration" to set the variables in Appium Desktop.
 
 Read more details for basic https://appium.io/docs/en/2.1/quickstart/uiauto2-driver/[Android] and https://appium.github.io/appium-xcuitest-driver/[iOS] setup in Appium Guide.
 
 == Appium-Doctor (Optional)
-
 
 https://github.com/appium/appium-doctor[Appium-Doctor] diagnoses, reports and fixes common Node, iOS and Android configuration issues before starting Appium. It helps to make sure you have everything to start using Appium.
 
@@ -73,11 +71,11 @@ Appium-doctor checks for:
 
 Desired Capabilities are just a set of keys and values that get sent to the Appium server during session initialization, that tell Appium what kind of thing we want to automate. The minimum set of required capabilities for any Appium driver should include:
 
-- *platformName*: the name of the platform to automate
-- *platformVersion*: the version of the platform to automate
-- *deviceName*: the kind of device to automate
-- *app*: the path to the app you want to automate (but use the browserName capability instead in the case of automating a web browser)
-- *automationName*: the name of the driver you wish to use
+* *platformName*: the name of the platform to automate
+* *platformVersion*: the version of the platform to automate
+* *deviceName*: the kind of device to automate
+* *app*: the path to the app you want to automate (but use the browserName capability instead in the case of automating a web browser)
+* *automationName*: the name of the driver you wish to use
 
 There are lots of other capabilities. To find out more please see https://appium.io/docs/en/2.1/guides/caps/[Appium Capabilities Documentation].
 
@@ -212,7 +210,6 @@ In case everything has been set up correctly you will see the following:
 .. Application is started;
 .. Credentials are entered into username and password fields;
 .. After successful login user sees the landing page;
-
 
 == Running tests on Real Devices
 

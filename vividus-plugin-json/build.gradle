@@ -6,13 +6,13 @@ dependencies {
     implementation project(':vividus-soft-assert')
     implementation project(':vividus-util')
     api(libs.jsonUnit)
-    implementation("com.github.vividus-framework.JsonPath:json-path-assert:${versions.jsonPath}")
-    implementation('io.github.vishwakarma:zjsonpatch:0.6.2')
-    implementation platform('io.qameta.allure:allure-bom:2.32.0')
+    implementation(libs.json.path.assert)
+    implementation('io.github.vishwakarma:zjsonpatch:0.6.4')
+    implementation platform('io.qameta.allure:allure-bom:2.35.4')
     implementation('io.qameta.allure:allure-jsonunit') {
         exclude (group: 'io.qameta.allure')
     }
-    implementation('com.networknt:json-schema-validator:3.0.0')
+    implementation('com.networknt:json-schema-validator:3.0.9')
     implementation(libs.guava)
 
     testImplementation platform(libs.junit.bom)

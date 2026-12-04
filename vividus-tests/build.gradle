@@ -1,8 +1,5 @@
 apply from: "${buildSystemPath}/vividus-test-subproject.gradle"
 project.description = 'VIVIDUS tests'
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-}
 
 tasks.publish.enabled = false
 
@@ -13,9 +10,11 @@ ext.ignoreBeans='dynamoDbSteps,kinesisSteps,lambdaSteps,s3BucketSteps'
 
 dependencies {
     implementation project(':vividus')
+    implementation project(':vividus-agent-newrelic')
     implementation project(':vividus-plugin-accessibility')
     implementation project(':vividus-plugin-applitools')
     implementation project(':vividus-plugin-avro')
+    implementation project(':vividus-plugin-aws-cloudwatch')
     implementation project(':vividus-plugin-aws-dynamodb')
     implementation project(':vividus-plugin-aws-kinesis')
     implementation project(':vividus-plugin-aws-lambda')
@@ -44,6 +43,7 @@ dependencies {
     implementation project(':vividus-plugin-mobile-app')
     implementation project(':vividus-plugin-mobitru')
     implementation project(':vividus-plugin-mongodb')
+    implementation project(':vividus-plugin-rabbitmq')
     implementation project(':vividus-plugin-redis')
     implementation project(':vividus-plugin-rest-api')
     implementation project(':vividus-plugin-saucelabs')
@@ -62,5 +62,5 @@ dependencies {
     implementation(libs.h2)
 
     // Zstd decompression support, need to add explicitly as it's not a transitive dependency of netty out-of-the-box
-    implementation('com.github.luben:zstd-jni:1.5.7-7')
+    implementation('com.github.luben:zstd-jni:1.6.0-1')
 }
