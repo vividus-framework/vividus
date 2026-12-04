@@ -76,7 +76,7 @@ Given I am on page with URL `https://example.com/login`
 Then number of elements found by `id(loginForm)` is equal to `1`
 ----
 
-Meta tags are commonly used with xref:configuration:tests-configuration.adoc#_meta_filtering[meta filters] to control which stories and scenarios are executed.
+Meta tags are commonly used with xref:configuration:tests-configuration.adoc#_meta_tags[meta filters] to control which stories and scenarios are executed.
 
 == GivenStories
 
