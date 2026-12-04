@@ -683,7 +683,6 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs iOS System tests report" \
                                                 -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-ios-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true \
                                                 -Pvividus.ui.context.self-healing=true
 
       - name: SauceLabs - iOS - Mobile App - Publish system tests report
@@ -748,7 +747,6 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs Android System tests report" \
                                                 -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-android-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true
 
       - name: SauceLabs - Android - Mobile App - Publish system tests report
         if: always()
