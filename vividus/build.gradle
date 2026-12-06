@@ -73,7 +73,7 @@ dependencies {
     annotationProcessor('org.apache.logging.log4j:log4j-core')
 
     // Meta filters based on Groovy
-    implementation('org.apache.groovy:groovy:6.0.0')
+    implementation('org.apache.groovy:groovy:6.0.1')
 
     // Spring
     implementation platform(libs.spring.bom)
