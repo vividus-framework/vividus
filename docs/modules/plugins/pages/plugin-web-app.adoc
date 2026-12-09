@@ -98,6 +98,10 @@ where `<browser>` is one of the following values:
 * `edge`
 * `opera`
 
+NOTE: Configuring the driver path is optional. By default the driver matching the installed browser version is resolved automatically, so the manual configuration is only needed when the automatic resolution is not possible or an explicit driver version is required.
+
+NOTE: Newer browser versions are supported as they are released.
+
 === Configure browser path
 
 While executing tests on the local machine it is allowed to configure path to
