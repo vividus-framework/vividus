@@ -23,6 +23,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -33,10 +35,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.tika.utils.FileProcessResult;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.util.SetSystemProperty;
@@ -62,6 +66,13 @@ class ShellCommandExecutorTests
 
     @Mock private PropertyMappedCollection<Shell> shells;
     @Mock private Process process;
+    @Mock private ProcessHandle processHandle;
+
+    @BeforeEach
+    void setUp()
+    {
+        when(process.toHandle()).thenReturn(processHandle);
+    }
 
     @Test
     @SetSystemProperty(key = OS_NAME, value = "Windows")
@@ -110,12 +121,15 @@ class ShellCommandExecutorTests
             var errorStream = mock(InputStream.class);
             when(errorStream.read(any(byte[].class), anyInt(), anyInt())).thenThrow(new IOException());
             when(process.getErrorStream()).thenReturn(errorStream);
+            when(processHandle.isAlive()).thenReturn(true);
+            when(processHandle.descendants()).thenAnswer(invocation -> Stream.empty());
             var exception = assertThrows(IllegalStateException.class,
                 () -> commandExecutor.executeCommand(COMMAND));
             assertEquals(String.format(
                 "The command `java -version` execution is not finished in `PT0.001S`.%n" + "Error: ,%nOutput: output"),
                     exception.getMessage());
             assertEquals(1, constructedBuilder.constructed().size());
+            verify(process, times(2)).destroyForcibly();
         }
     }
 
@@ -127,13 +141,14 @@ class ShellCommandExecutorTests
     }
 
     private void testCommandRunUsing(String shellName, String option)
-            throws Exception
+            throws IOException, InterruptedException
     {
         testCommandRunUsing(shellName, option, e -> e.executeCommand(COMMAND));
     }
 
     private void testCommandRunUsing(String shellName, String option,
-            FailableFunction<ShellCommandExecutor, FileProcessResult, Exception> test) throws Exception
+            FailableFunction<ShellCommandExecutor, FileProcessResult, IOException> test)
+            throws IOException, InterruptedException
     {
         ShellCommandExecutor commandExecutor = new ShellCommandExecutor(shells, Optional.empty());
         commandExecutor.setProcessFinishWaitTimeout(Duration.ofMillis(1));
