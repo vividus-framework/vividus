@@ -67,7 +67,7 @@ When I execute commands `$commands` on $connectionKey over $protocol
 |Change remote directory to `path`
 
 |`get remote-path`
-|Download file
+|Download a text file and return its content as a UTF-8 string
 
 |`ls [path]`
 |Display remote directory listing (optionally directory `path` can be specified)
@@ -114,7 +114,7 @@ When I execute commands `$commands` on $connectionKey over SFTP and save result 
 ====
 It's allowed to combine any SFTP commands, but at least one of them should return result. SFTP commands returning results are:
 
-* `get remote-path`
+* `get remote-path` — file content decoded as UTF-8 (not suitable for binary files; use <<_copy_a_remote_file_via_sftp,Copy a remote file via SFTP>> to save bytes to a local path)
 * `ls [path]`
 * `pwd`
 ====
@@ -165,6 +165,27 @@ When I copy local file located at `$filePath` to path `$destination` on $connect
 [source,gherkin]
 ----
 When I copy local file located at `local-file.txt` to path `remote-file.txt` on my-host over SFTP
+----
+
+=== Copy a remote file via SFTP
+
+Retrieves SSH connection parameters by key, opens SSH session and copies the
+remote file to the local destination. The file is transferred as raw bytes, so
+the step is suitable for binary files.
+
+[source,gherkin]
+----
+When I copy remote file located at `$remotePath` to local file at `$localPath` on $connectionKey over SFTP
+----
+
+* `$remotePath` - The remote file path.
+* `$localPath` - The local file destination.
+* `$connectionKey` - The SSH connection key matching any of configured ones.
+
+.Copy a remote file via SFTP
+[source,gherkin]
+----
+When I copy remote file located at `remote-file.bin` to local file at `local-file.bin` on my-host over SFTP
 ----
 
 === Port forwarding

@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -98,6 +98,15 @@ public enum SftpCommand
             {
                 return new String(is.readAllBytes(), StandardCharsets.UTF_8);
             }
+        }
+    },
+    GET_TO_FILE
+    {
+        @Override
+        protected String execute(ChannelSftp channel, String remotePath, String localPath) throws SftpException
+        {
+            channel.get(remotePath, localPath);
+            return null;
         }
     },
     PUT
