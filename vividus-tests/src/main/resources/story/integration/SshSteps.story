@@ -33,3 +33,11 @@ Then `${pwd}` is equal to `/Users`
 Scenario: Verify step 'When I execute commands `$commands` on $server over SFTP and save result to $scopes variable `$variableName`'
 When I execute commands `get .bash_profile` on localhost over SFTP and save result to scenario variable `bash-profile`
 When I create file with content ` ${bash-profile}` at path `.bash_profile-copy` on localhost over SFTP
+
+Scenario: Verify step 'When I copy remote file located at `$remotePath` to local file at `$localPath` on $connectionKey over SFTP'
+When I create file with content `binary-safe-content` at path `.sftp-download-source` on localhost over SFTP
+When I create temporary file with name `sftp-download.bin` and content `` and put path to scenario variable `localPath`
+When I copy remote file located at `.sftp-download-source` to local file at `${localPath}` on localhost over SFTP
+Given I initialize scenario variable `downloaded` with value `#{loadFile(${localPath})}`
+Then `${downloaded}` is equal to `binary-safe-content`
+When I execute commands `rm .sftp-download-source` on localhost over SFTP

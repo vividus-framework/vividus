@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2020 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -71,14 +71,14 @@ class SftpCommandTests
     }
 
     @ParameterizedTest
-    @EnumSource(value = SftpCommand.class, mode = Mode.INCLUDE, names = { "PWD", "PUT" })
+    @EnumSource(value = SftpCommand.class, mode = Mode.INCLUDE, names = { "PWD", "PUT", "GET_TO_FILE" })
     void shouldNotSupportSingleParameter(SftpCommand command)
     {
         shouldNotSupportUnexpectedParameters(command, "Command %s doesn't support single parameter", PARAM_1);
     }
 
     @ParameterizedTest
-    @EnumSource(value = SftpCommand.class, mode = Mode.EXCLUDE, names = {"PUT", "PUT_FROM_FILE"})
+    @EnumSource(value = SftpCommand.class, mode = Mode.EXCLUDE, names = {"PUT", "PUT_FROM_FILE", "GET_TO_FILE"})
     void shouldNotSupportTwoParameters(SftpCommand command)
     {
         shouldNotSupportUnexpectedParameters(command, "Command %s doesn't support two parameters",
@@ -170,6 +170,16 @@ class SftpCommandTests
         when(channel.get(path)).thenReturn(IOUtils.toInputStream(data, StandardCharsets.UTF_8));
         String result = SftpCommand.GET.execute(channel, List.of(path));
         assertEquals(data, result);
+    }
+
+    @Test
+    void shouldExecuteGetToFileCommand() throws IOException, SftpException
+    {
+        ChannelSftp channel = mock(ChannelSftp.class);
+        String localPath = "/local/file.bin";
+        String result = SftpCommand.GET_TO_FILE.execute(channel, List.of(REMOTE_PATH, localPath));
+        assertNull(result);
+        verify(channel).get(REMOTE_PATH, localPath);
     }
 
     @Test
