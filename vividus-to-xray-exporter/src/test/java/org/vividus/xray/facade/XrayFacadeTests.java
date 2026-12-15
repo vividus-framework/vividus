@@ -347,7 +347,7 @@ class XrayFacadeTests
     }
 
     @Test
-    void shouldCreateTestExecutionWithTestPlan() throws JiraConfigurationException, IOException
+    void shouldCreateTestExecutionWithTestPlan() throws IOException
     {
         initializeFacade(List.of());
         TestExecution testExecution = new TestExecution();
