@@ -20,6 +20,7 @@ public class TestExecutionInfo
 {
     private String summary;
     private String description;
+    private String testPlanKey;
 
     public String getSummary()
     {
@@ -39,5 +40,15 @@ public class TestExecutionInfo
     public void setDescription(String description)
     {
         this.description = description;
+    }
+
+    public String getTestPlanKey()
+    {
+        return testPlanKey;
+    }
+
+    public void setTestPlanKey(String testPlanKey)
+    {
+        this.testPlanKey = testPlanKey;
     }
 }

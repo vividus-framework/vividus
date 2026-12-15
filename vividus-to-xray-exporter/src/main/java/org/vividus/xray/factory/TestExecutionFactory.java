@@ -51,6 +51,10 @@ public class TestExecutionFactory
         TestExecutionInfo info = new TestExecutionInfo();
         info.setSummary(testExecutionOptions.getSummary());
         info.setDescription(testExecutionOptions.getDescription());
+        if (testExecutionOptions.getKey() == null)
+        {
+            info.setTestPlanKey(testExecutionOptions.getTestPlanKey());
+        }
         testExecution.setInfo(info);
 
         List<TestExecutionItem> tests = scenarios.stream().map(TestExecutionFactory::createTestInfo).toList();
