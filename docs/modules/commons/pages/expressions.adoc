@@ -1218,6 +1218,16 @@ When I initialize Scenario variable `listOfMaps` with values:
 Then `1-2-3` is = `#{evalGroovy(return listOfMaps.collect{it['key']}.sort().join('-'))}`
 ----
 
+.Get the number of rows in a table stored in a variable
+[source,gherkin]
+----
+When I initialize Scenario variable `users` with values:
+|name |
+|Alice|
+|Bob  |
+Then `2` is = `#{evalGroovy(return users.size())}`
+----
+
 == Null value
 
 === `null`
