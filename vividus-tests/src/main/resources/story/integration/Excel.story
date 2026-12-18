@@ -150,8 +150,8 @@ When I create temporary excel file with content:
 and put path to scenario variable `path`
 When I initialize scenario variable `excel-data` with values:
 |ColumnA|ColumnB|ColumnC|
-|       |value1 |       |
-|value2 |       |value3 |
+|null   |value1 |null   |
+|value2 |null   |value3 |
 Then `${excel-data}` is equal to table:
 {transformer=FROM_EXCEL, path=$\{path\}, sheet=Sheet0, range=A1:C3}
 
