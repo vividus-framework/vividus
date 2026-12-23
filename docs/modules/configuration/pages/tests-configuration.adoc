@@ -893,6 +893,51 @@ EOD
 +
 This approach can be used only when tests are run via Gradle.
 
+== Logging
+
+VIVIDUS uses https://logging.apache.org/log4j/2.x/[Log4j 2] for logging. On start-up the engine scans the classpath for
+all resources whose name matches the `log4j2-vividus*.xml` pattern, i.e. the core file `log4j2-vividus.xml` together with
+the files contributed by the plugins, and configures Log4j 2 with the combined set of these files.
+
+The core configuration writes logs to the console and to the `output/logs/log4j.log` file (rotated once it reaches 10 MB),
+sets the root logger to `INFO` level, and enables `DEBUG` level for the `org.vividus` logger.
+
+=== Configure log levels
+
+To change the log level of any logger, add a file matching the `log4j2-vividus*.xml` pattern to the test project
+resources (e.g. `src/main/resources/log4j2-vividus-custom.xml`). The file is picked up automatically and merged with
+the existing configuration, so it is enough to declare only the loggers whose level should be changed.
+
+.Enable `DEBUG` level for the given logger
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <Loggers>
+        <Logger name="org.vividus.selenium" level="DEBUG" />
+    </Loggers>
+</Configuration>
+----
+
+To enable `DEBUG` level for the entire `org.vividus` namespace at once, use the following configuration:
+
+.Enable `DEBUG` level for all VIVIDUS loggers
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <Loggers>
+        <Logger name="org.vividus" level="DEBUG" />
+    </Loggers>
+</Configuration>
+----
+
+The names of the loggers correspond to the fully qualified names of the classes producing the log entries, e.g. the
+logger for the class `org.vividus.selenium.WebDriverFactory` is `org.vividus.selenium.WebDriverFactory`.
+
+TIP: The same configuration can be provided by copying the core `log4j2-vividus.xml` file into the test project resources
+and editing the required logger levels in place.
+
 == Composite steps
 
 https://jbehave.org/reference/stable/composite-steps.html[Composite steps] allow to reuse set of actions via custom steps with own wordings.
