@@ -22,7 +22,12 @@ The following files **must not** be staged or committed:
 - `gradle/wrapper/gradle-wrapper.properties`
 - Any `.gradle/` build output directory
 
-These are either managed by the `vividus-build-system` submodule or are build artefacts. If accidentally staged, remove them with `git rm -r --cached <path>`.
+These are either managed by the `vividus-build-system` submodule or are build artefacts.
+
+Immediately before every commit or progress update, including after validation tools run, inspect staged,
+unstaged, and untracked files for these paths. Unstage any prohibited files and ensure they cannot be
+automatically staged; preserve local files. Verify again before proceeding, and stop if this cannot be ensured.
+After every progress update, inspect the resulting commit's file list for prohibited paths and report any violation.
 
 ## Qodana patterns
 
