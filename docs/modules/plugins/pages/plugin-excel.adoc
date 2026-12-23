@@ -204,6 +204,21 @@ When I create temporary excel file with content:
 and put path to scenario variable `path`
 ----
 
+To leave Excel cells empty, configure an ExamplesTable `nullPlaceholder`. Ordinary empty table values in string columns produce empty strings instead.
+
+.Create temporary excel file with empty cells
+[source,gherkin]
+----
+When I create temporary excel file with content:
+{nullPlaceholder=NULL}
+|name |note |
+|Alice|NULL |
+|Bob  |     |
+and put path to scenario variable `path`
+----
+
+In this example, the note cell for Alice is absent, while the note cell for Bob contains an empty string.
+
 === Create Excel file containing sheet with specified name and content
 
 Create temporary Excel file containing sheet with specified name and content and save the file's path to the variable
