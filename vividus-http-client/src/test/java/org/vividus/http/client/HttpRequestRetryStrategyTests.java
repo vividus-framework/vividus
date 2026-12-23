@@ -122,12 +122,12 @@ class HttpRequestRetryStrategyTests
 
     private static HttpRequest getRequest()
     {
-        return new BasicHttpRequest("GET", PATH);
+        return new BasicHttpRequest(Method.GET, PATH);
     }
 
     private static HttpResponse responseWithStatusCode(int statusCode)
     {
-        var response = mock(HttpResponse.class);
+        HttpResponse response = mock();
         when(response.getCode()).thenReturn(statusCode);
         return response;
     }

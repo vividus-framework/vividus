@@ -262,7 +262,7 @@ class HttpClientConfigTests
     @Test
     void testGetAndSetHttpRequestRetryHandler()
     {
-        RequestRetryStrategy handler = mock(RequestRetryStrategy.class);
+        RequestRetryStrategy handler = mock();
         config.setHttpRequestRetryStrategy(handler);
         assertEquals(handler, config.getHttpRequestRetryStrategy());
     }
