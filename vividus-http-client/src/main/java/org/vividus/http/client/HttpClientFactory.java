@@ -112,7 +112,7 @@ public class HttpClientFactory implements IHttpClientFactory
         Optional.ofNullable(config.getLastResponseInterceptor()).ifPresent(builder::addResponseInterceptorLast);
 
         builder.setRedirectStrategy(config.getRedirectStrategy());
-        builder.setRetryStrategy(config.getHttpRequestRetryStrategy());
+        builder.setRequestRetryStrategy(config.getHttpRequestRetryStrategy());
         builder.setDefaultRequestConfig(RequestConfig.custom()
                 .setConnectionRequestTimeout(Timeout.ofMilliseconds(config.getConnectionRequestTimeout()))
                 .setCircularRedirectsAllowed(config.isCircularRedirectsAllowed())

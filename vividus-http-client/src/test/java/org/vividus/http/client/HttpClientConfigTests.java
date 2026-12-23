@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.hc.client5.http.DnsResolver;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.protocol.RedirectStrategy;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpRequestInterceptor;
@@ -262,7 +262,7 @@ class HttpClientConfigTests
     @Test
     void testGetAndSetHttpRequestRetryHandler()
     {
-        HttpRequestRetryStrategy handler = mock(HttpRequestRetryStrategy.class);
+        RequestRetryStrategy handler = mock(RequestRetryStrategy.class);
         config.setHttpRequestRetryStrategy(handler);
         assertEquals(handler, config.getHttpRequestRetryStrategy());
     }
