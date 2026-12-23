@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,6 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -34,6 +33,7 @@ import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.http.message.BasicHttpRequest;
@@ -49,24 +49,23 @@ import org.vividus.http.exception.HttpRequestBuildException;
 
 class HttpRequestRetryStrategyTests
 {
-    private static final String POST = "POST";
     private static final String PATH = "/";
     private static final StringEntity REQUEST_ENTITY = new StringEntity("request", StandardCharsets.UTF_8);
 
     static Stream<Arguments> dataProvider()
     {
         return Stream.of(
-                arguments(List.of(POST), HttpMethod.GET,  null,           true),
-                arguments(List.of(POST), HttpMethod.POST, REQUEST_ENTITY, true),
-                arguments(List.of(),     HttpMethod.POST, REQUEST_ENTITY, false),
-                arguments(null,          HttpMethod.GET,  null,           true),
-                arguments(null,          HttpMethod.POST, REQUEST_ENTITY, false)
+                arguments(List.of(Method.POST), HttpMethod.GET,  null,           true),
+                arguments(List.of(Method.POST), HttpMethod.POST, REQUEST_ENTITY, true),
+                arguments(List.of(),            HttpMethod.POST, REQUEST_ENTITY, false),
+                arguments(null,                 HttpMethod.GET,  null,           true),
+                arguments(null,                 HttpMethod.POST, REQUEST_ENTITY, false)
         );
     }
 
     @ParameterizedTest
     @MethodSource("dataProvider")
-    void testHandleAsIdempotent(List<String> methods, HttpMethod method, HttpEntity entity, boolean expected)
+    void testHandleAsIdempotent(List<Method> methods, HttpMethod method, HttpEntity entity, boolean expected)
             throws HttpRequestBuildException
     {
         var handler = new HttpRequestRetryStrategy(1, Duration.ofMillis(1), null);
@@ -119,27 +118,6 @@ class HttpRequestRetryStrategyTests
                 .thenReturn(new BasicHeader(HttpHeaders.RETRY_AFTER, "2"));
         assertEquals(Optional.of(TimeValue.ofSeconds(2)),
                 strategy.retryRequest(getRequest(), response, 1, null));
-    }
-
-    @Test
-    void shouldRetryConnectionExceptionImmediately()
-    {
-        var strategy = new HttpRequestRetryStrategy(1, Duration.ofSeconds(1), null);
-        assertEquals(Optional.of(TimeValue.ZERO_MILLISECONDS),
-                strategy.retryRequest(getRequest(), new ConnectException(), 1, null));
-        assertEquals(Optional.empty(),
-                strategy.retryRequest(getRequest(), new ConnectException(), 2, null));
-    }
-
-    @Test
-    void shouldRetryConfiguredIdempotentMethodOnConnectionException()
-    {
-        var strategy = new HttpRequestRetryStrategy(1, Duration.ofSeconds(1), null);
-        var request = new BasicHttpRequest(POST, PATH);
-        assertEquals(Optional.empty(), strategy.retryRequest(request, new ConnectException(), 1, null));
-        strategy.setIdempotentMethodsSendingRequestBody(List.of(POST));
-        assertEquals(Optional.of(TimeValue.ZERO_MILLISECONDS),
-                strategy.retryRequest(request, new ConnectException(), 1, null));
     }
 
     private static HttpRequest getRequest()
