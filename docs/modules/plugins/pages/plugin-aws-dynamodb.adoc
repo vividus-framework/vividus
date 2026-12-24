@@ -35,7 +35,6 @@ When I execute query `$partiqlQuery` against DynamoDB and save result as JSON to
 * `$scopes` - xref:commons:variables.adoc#_scopes[The comma-separated set of the variables scopes].
 * `$variableName` - The variable name to store results in JSON format.
 
-
 .Execute SELECT statement and validate result
 [source,gherkin]
 ----

@@ -347,6 +347,24 @@ class XrayFacadeTests
     }
 
     @Test
+    void shouldCreateTestExecutionWithTestPlan() throws IOException
+    {
+        initializeFacade(List.of());
+        TestExecution testExecution = new TestExecution();
+        TestExecutionInfo info = new TestExecutionInfo();
+        info.setSummary("linked execution");
+        info.setTestPlanKey("PLAN-1");
+        testExecution.setInfo(info);
+        testExecution.setTests(List.of());
+        String body = "{\"info\":{\"summary\":\"linked execution\",\"testPlanKey\":\"PLAN-1\"},\"tests\":[]}";
+        when(xrayClient.importExecution(body)).thenReturn(ISSUE_KEY);
+
+        xrayFacade.createTestExecution(testExecution, List.of());
+
+        verify(xrayClient).importExecution(body);
+    }
+
+    @Test
     void shouldLogErrorIfAttachmentsUploadIsFailed(@TempDir Path directory)
             throws JiraConfigurationException, IOException
     {

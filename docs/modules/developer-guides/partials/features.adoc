@@ -89,7 +89,6 @@ transformer.<custom-transform-name>.<property-name>=<property-value>
 ----
 ====
 
-
 == Dynamic variables
 
 In order to create and register own dynamic variable the following steps should

@@ -201,9 +201,10 @@ jobs:
         CLOUDAMQP_PASSWORD: ${{ secrets.CLOUDAMQP_PASSWORD }}
         NEWRELIC_ACCOUNT_ID: ${{ secrets.NEWRELIC_ACCOUNT_ID }}
         NEWRELIC_API_KEY: ${{ secrets.NEWRELIC_API_KEY }}
+        SSL_LABS_EMAIL: ${{ secrets.SSL_LABS_EMAIL }}
       shell: bash
       run: |
-        if [[ -n $BROWSERSTACK_USER && -n $BROWSERSTACK_KEY && -n $APPLITOOLS_READ_KEY && -n $APPLITOOLS_READ_KEY && -n $MONGODB_USERNAME && -n $MONGODB_PASSWORD && -n $AWS_ACCESS_KEY_ID && -n $AWS_SECRET_ACCESS_KEY && -n $AWS_REGION && -n $AZURE_CLIENT_ID && -n $AZURE_CLIENT_SECRET && -n $AZURE_TENANT_ID && -n $AZURE_SUBSCRIPTION_ID && -n $AZURE_COSMOS_DB_KEY && -n $GMAIL_PASSWORD ]]; then
+        if [[ -n $BROWSERSTACK_USER && -n $BROWSERSTACK_KEY && -n $APPLITOOLS_READ_KEY && -n $APPLITOOLS_READ_KEY && -n $MONGODB_USERNAME && -n $MONGODB_PASSWORD && -n $AWS_ACCESS_KEY_ID && -n $AWS_SECRET_ACCESS_KEY && -n $AWS_REGION && -n $AZURE_CLIENT_ID && -n $AZURE_CLIENT_SECRET && -n $AZURE_TENANT_ID && -n $AZURE_SUBSCRIPTION_ID && -n $AZURE_COSMOS_DB_KEY && -n $GMAIL_PASSWORD && -n $SSL_LABS_EMAIL ]]; then
             newrelic_args=()
             if [[ -n $NEWRELIC_ACCOUNT_ID && -n $NEWRELIC_API_KEY ]]; then
                 newrelic_args+=(
@@ -242,6 +243,7 @@ jobs:
                                                   -Pvividus.notifications.mail.security-protocol=SSL \
                                                   -Pvividus.rabbitmq.cloudamqp.username=${CLOUDAMQP_USERNAME} \
                                                   -Pvividus.rabbitmq.cloudamqp.password=${CLOUDAMQP_PASSWORD} \
+                                                  -Pvividus.ssl-labs.email=${SSL_LABS_EMAIL} \
                                                   "${newrelic_args[@]}"
         else
             echo No passwords/access keys are available, skipping system tests
@@ -683,7 +685,6 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs iOS System tests report" \
                                                 -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-ios-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true \
                                                 -Pvividus.ui.context.self-healing=true
 
       - name: SauceLabs - iOS - Mobile App - Publish system tests report
@@ -748,7 +749,6 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs Android System tests report" \
                                                 -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-android-$TEST_APP_VERSION.zip \
-                                                -Pvividus.statistics.print-failures=true
 
       - name: SauceLabs - Android - Mobile App - Publish system tests report
         if: always()
@@ -781,7 +781,7 @@ jobs:
                                                 -Pvividus.allure.executor.report-url=https://github.com/vividus-framework/vividus/actions/runs/${GITHUB_RUN_ID} \
                                                 -Pvividus.allure.executor.report-name="SauceLabs Android Proxy tests report" \
                                                 -Pvividus.saucelabs.sauce-connect.command-line-arguments="--proxy-localhost allow --tls-passthrough-domains example\.com" \
-                                                -Pvividus.selenium.grid.capabilities.appium\:app=https://github.com/vividus-framework/vividus-test-app/releases/download/$TEST_APP_VERSION/vividus-test-app-android-$TEST_APP_VERSION.zip
+                                                -Pvividus.selenium.grid.capabilities.appium\:app=storage:filename=vividus-test-app-android-$TEST_APP_VERSION.zip
 
       - name: SauceLabs - Android Proxy - Mobile App - Publish system tests report
         if: always()

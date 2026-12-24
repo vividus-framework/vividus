@@ -86,7 +86,6 @@ By. prefix is optional.
 . `locatorValue` - *[mandatory]* value of the locator
 . `visibility` - *[optional]* visibility of element (visible by default)
 
-
 === Locator Types
 
 [cols="1,3,2", options="header"]

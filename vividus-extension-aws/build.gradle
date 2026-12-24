@@ -3,7 +3,7 @@ project.description = 'VIVIDUS extension for AWS Cloud'
 dependencies {
     api platform('com.amazonaws:aws-java-sdk-bom:1.12.797')
     api('com.amazonaws:aws-java-sdk-core')
-    api("org.vividus:jbehave-core:${versions.jbehave}")
+    api(libs.jbehave.core)
     implementation project(':vividus-test-context')
 
     testImplementation platform(libs.junit.bom)

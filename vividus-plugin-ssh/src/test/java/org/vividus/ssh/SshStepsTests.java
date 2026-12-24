@@ -223,6 +223,14 @@ class SshStepsTests
             steps -> steps.copyFileOverSftp(filePath, DESTINATION_PATH, SERVER));
     }
 
+    @Test
+    void shouldCopyRemoteFileOverSftp() throws CommandExecutionException
+    {
+        var remotePath = "/remote/file.bin";
+        testPutFile(SftpCommand.GET_TO_FILE, remotePath,
+            steps -> steps.copyRemoteFileOverSftp(remotePath, DESTINATION_PATH, SERVER));
+    }
+
     private void testPutFile(SftpCommand command, String parameter,
             FailableConsumer<SshSteps, CommandExecutionException> stepExecutor) throws CommandExecutionException
     {

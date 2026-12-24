@@ -29,7 +29,6 @@ The supported environments are only:
 
 Azure subscription must be configured via `AZURE_SUBSCRIPTION_ID` environment variable.
 
-
 === Secrets Management Tools
 
 ==== https://learn.microsoft.com/en-us/azure/key-vault/[Azure Key Vault]
@@ -183,7 +182,6 @@ resourceGroups/sample-resource-group/providers/Microsoft.KeyVault/vaults/sample-
 * `$azureResourceBody` - The Azure resource configuration in JSON format.
 * `$apiVersion` - Azure resource provider API version. Note API versions may vary depending on the resource type.
 
-
 .Create linked service in Azure DataFactory
 [source,gherkin]
 ----
@@ -266,7 +264,6 @@ then the resource identifier will be
 resourceGroups/sample-resource-group/providers/Microsoft.KeyVault/vaults/sample-vault
 ----
 * `$apiVersion` - Azure resource provider API version. Note API versions may vary depending on the resource type.
-
 
 .Delete linked service from Azure DataFactory
 [source,gherkin]

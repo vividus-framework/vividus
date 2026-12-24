@@ -84,7 +84,6 @@ gradlew build
 ----
 ======
 
-
 == Use IDE for the tests development
 
 Please choose any of the listed below IDEs.

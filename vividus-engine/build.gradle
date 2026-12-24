@@ -2,7 +2,7 @@ project.description = 'VIVIDUS test engine'
 
 dependencies {
     api project(':vividus-test-context')
-    api("org.vividus:jbehave-core:${versions.jbehave}")
+    api(libs.jbehave.core)
     api(libs.hamcrest)
 
     implementation project(':vividus-util')
@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.spring.context)
     implementation(libs.guava)
     implementation(libs.jakarta.injectApi)
-    runtimeOnly("org.vividus:jbehave-spring:${versions.jbehave}")
+    runtimeOnly(libs.jbehave.spring)
 
     testImplementation platform(libs.junit.bom)
     testImplementation(libs.junit.jupiter)

@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -112,13 +112,12 @@ public class HttpClientFactory implements IHttpClientFactory
         Optional.ofNullable(config.getLastResponseInterceptor()).ifPresent(builder::addResponseInterceptorLast);
 
         builder.setRedirectStrategy(config.getRedirectStrategy());
-        builder.setRetryStrategy(config.getHttpRequestRetryStrategy());
+        builder.setRequestRetryStrategy(config.getHttpRequestRetryStrategy());
         builder.setDefaultRequestConfig(RequestConfig.custom()
                 .setConnectionRequestTimeout(Timeout.ofMilliseconds(config.getConnectionRequestTimeout()))
                 .setCircularRedirectsAllowed(config.isCircularRedirectsAllowed())
                 .setCookieSpec(config.getCookieSpec())
                 .build());
-        builder.useSystemProperties();
 
         HttpClient httpClient = new HttpClient();
         httpClient.setCloseableHttpClient(builder.build());

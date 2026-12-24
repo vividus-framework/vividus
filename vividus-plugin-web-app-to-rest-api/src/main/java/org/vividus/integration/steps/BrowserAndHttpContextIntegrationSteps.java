@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2024 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -82,7 +82,7 @@ public class BrowserAndHttpContextIntegrationSteps
     @When("I set HTTP context cookies to browser without applying changes")
     public void setHttpCookiesToBrowserWithoutApply()
     {
-        List<org.apache.hc.client5.http.cookie.Cookie> cookies = cookieStoreProvider.getCookieStore().getCookies();
+        List<Cookie> cookies = cookieStoreProvider.getCookieStore().getCookies();
         publishAttachmentWithCookies(cookies, "All HTTP cookies");
         cookieManager.addHttpClientCookies(cookies);
     }

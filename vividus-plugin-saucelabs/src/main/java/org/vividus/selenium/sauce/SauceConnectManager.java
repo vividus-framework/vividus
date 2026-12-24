@@ -24,14 +24,11 @@ import java.util.UUID;
 import com.saucelabs.ci.sauceconnect.SauceTunnelManager;
 import com.saucelabs.saucerest.DataCenter;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.vividus.selenium.tunnel.TunnelManager;
 import org.vividus.testcontext.TestContext;
 
 public class SauceConnectManager implements TunnelManager<SauceConnectOptions>
 {
-    private static final Logger LOGGER = LoggerFactory.getLogger(SauceConnectManager.class);
     private static final Object KEY = SauceConnectDescriptor.class;
 
     private final String sauceLabsUsername;
@@ -76,9 +73,8 @@ public class SauceConnectManager implements TunnelManager<SauceConnectOptions>
                 }
                 synchronized (sauceTunnelManager)
                 {
-                    sauceTunnelManager.openConnection(sauceLabsUsername, sauceLabsAccessKey, sauceLabsDataCenter,
-                            null, sauceConnectDescriptor.getOptions(), LOGGER, System.out, Boolean.TRUE,
-                            null, true);
+                    sauceTunnelManager.openConnection(sauceLabsUsername, sauceLabsAccessKey, sauceLabsDataCenter, null,
+                            sauceConnectDescriptor.getOptions(), null, Boolean.TRUE, null);
                 }
             }
             catch (IOException e)
@@ -120,7 +116,7 @@ public class SauceConnectManager implements TunnelManager<SauceConnectOptions>
     {
         synchronized (sauceTunnelManager)
         {
-            sauceTunnelManager.closeTunnelsForPlan(sauceLabsUsername, descriptor.getOptions(), LOGGER);
+            sauceTunnelManager.closeTunnelsForPlan(sauceLabsUsername, descriptor.getOptions(), null);
         }
     }
 
