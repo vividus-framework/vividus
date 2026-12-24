@@ -19,12 +19,6 @@ package org.vividus.aws.secretsmanager.processor;
 import java.time.Duration;
 import java.util.Properties;
 
-import com.amazonaws.auth.profile.ProfileCredentialsProvider;
-import com.amazonaws.services.secretsmanager.AWSSecretsManager;
-import com.amazonaws.services.secretsmanager.AWSSecretsManagerClient;
-import com.amazonaws.services.secretsmanager.model.GetSecretValueRequest;
-import com.amazonaws.services.secretsmanager.model.GetSecretValueResult;
-import com.amazonaws.services.secretsmanager.model.ResourceNotFoundException;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -37,6 +31,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.vividus.configuration.AbstractPropertiesProcessor;
 import org.vividus.util.json.JsonPathUtils;
+
+import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
+import software.amazon.awssdk.services.secretsmanager.model.ResourceNotFoundException;
 
 public class AwsSecretsManagerPropertiesProcessor extends AbstractPropertiesProcessor
 {
@@ -53,21 +52,16 @@ public class AwsSecretsManagerPropertiesProcessor extends AbstractPropertiesProc
                 @Override
                 public String load(SecretId secretId) throws Exception
                 {
-                    AWSSecretsManager client = AWSSecretsManagerClient.builder()
-                            .withCredentials(new ProfileCredentialsProvider(secretId.profile))
-                            .build();
-
-                    try
+                    try (SecretsManagerClient client = SecretsManagerClient.builder()
+                            .credentialsProvider(ProfileCredentialsProvider.builder()
+                                    .profileName(secretId.profile)
+                                    .build())
+                            .build())
                     {
-                        GetSecretValueRequest getSecretValueRequest = new GetSecretValueRequest()
-                                .withSecretId(secretId.secret);
-
-                        GetSecretValueResult response = client.getSecretValue(getSecretValueRequest);
-                        return response.getSecretString();
-                    }
-                    finally
-                    {
-                        client.shutdown();
+                        GetSecretValueRequest getSecretValueRequest = GetSecretValueRequest.builder()
+                                .secretId(secretId.secret)
+                                .build();
+                        return client.getSecretValue(getSecretValueRequest).secretString();
                     }
                 }
             });
@@ -93,7 +87,7 @@ public class AwsSecretsManagerPropertiesProcessor extends AbstractPropertiesProc
 
         String profile = AWS_DEFAULT_PROFILE;
         String secretPath = configVariables[0];
-        if (configVariables.length == 2)
+        if (configVariables.length > 1)
         {
             profile = configVariables[0].strip();
             secretPath = configVariables[1];
