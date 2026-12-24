@@ -46,7 +46,6 @@ a|Get basic knowledge & practical experience in:
 
     * web locators (ID, CSS selectors, xPath expressions)
 
-
 a| * https://www.guru99.com/locators-in-selenium-ide.html[CSS selector in Selenium]
 
 * https://www.w3schools.com/xml/xml_xpath.asp[XML and XPath Tutorial]
@@ -55,7 +54,6 @@ a| * https://www.guru99.com/locators-in-selenium-ide.html[CSS selector in Seleni
 a|Get basic knowledge & practical experience in:
 
     * extracting structured data elements (JsonPath, XML xPath)
-
 
 a| * https://www.toolsqa.com/rest-assured/jsonpath-and-query-json-using-jsonpath/[JsonPath Basics]
 

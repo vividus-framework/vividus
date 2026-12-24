@@ -45,7 +45,6 @@ Out of the box VIVIDUS supports `cmd`, `powershell`, `sh`, `zsh`, `bash`.
 
 |===
 
-
 == Steps
 
 === Execute shell commands

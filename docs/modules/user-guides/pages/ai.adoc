@@ -182,7 +182,6 @@ Each skill must be placed in a dedicated subfolder inside `.github/skills/` as a
 .   Specify the path to your tests folder in the skill file.
 .   https://docs.github.com/en/copilot/using-github-copilot/using-copilot-coding-agent/about-copilot-coding-agent[Use the skill with the GitHub Copilot coding agent].
 
-
 == Writing Tests with AI Assistance
 
 .Combine the skill configured earlier with a detailed test case:

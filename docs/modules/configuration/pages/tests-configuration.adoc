@@ -24,6 +24,21 @@ configuration.suites=testSuite,anotherDir/anotherTestSuite
 ----
 VIVIDUS suite consists of the unlimited number of batches. In its turn the batch consists of any number of stories represented by the files with `*.story` extension. The batches are run sequentially, while the stories in the batch are run in parallel.
 
+A suite address may be a nested path, e.g. `env/shop_name`. In this case all the `\*.properties` files located in the `properties/suite/env` and `properties/suite/env/shop_name` directories are loaded and merged into a single suite. This allows to keep common properties in the parent directory and override particular ones in the nested directory. The error is thrown only if no `\*.properties` file is found in the deepest directory of the address, e.g. `properties/suite/env/shop_name`, while the absence of properties in the intermediate directories, e.g. `properties/suite/env`, is allowed.
+
+[source,dir,subs=attributes+]
+----
+└─ src/main/resources/properties
+                            └─  suite <1>
+                                    ├─ env <2>
+                                        └─ shop_name <3>
+                                                └─ suite.properties <4>
+----
+<1> Suite directory which contains all the suites properties;
+<2> General type of the suites;
+<3> A particular suite;
+<4> The deepest directory of the suite address, it must contain at least one `\*.properties` file;
+
 The suites are loaded one by one starting from the last one in the sequence, in other words, the values of the properties defined in the first suite will take precedence over the values of the same properties defined in all subsequent suites. If any of the suites in the sequence is not found (i.e. no `\*.properties` file is present at the given path), the error will be thrown and the execution will be stopped. However if suites property is empty (`configuration.suites=`) and no suite is configured in the root (i.e no files can be found by `/properties/suite/*.properties` pattern), no error will be thrown and the execution will be continued.
 
 The following properties are used to configure batches (VIVIDUS doesn't provide any default batch configuration out of the box). `batch-number` is one-based batch index.
@@ -151,8 +166,8 @@ e.g., `0`, `#`, specify the way indices are displayed.
 |Available formats of the output files with test execution results
 
 |`statistics.print-failures`
-|`false`
-|If set to `true` prints table of failures including: story, scenario, step and error message
+|`true`
+|If set to `true` prints failures in a tree-like structure including: story, scenario, step and error message
 
 |`report.text-length-diff-threshold`
 |`100`
@@ -290,6 +305,25 @@ configuration.environments=dev
 ----
 
 Environment variables can also be declared in multiple files. Define common and specific properties for your environments and take the xref:configuration:tests-configuration.adoc#_profiles_setup[same approach] of reusing and separating values.
+
+The environment address may be a nested path, e.g. `env/shop_name`. In this case all the `\*.properties` files located in the `properties/environment/env` and `properties/environment/env/shop_name` directories are loaded and merged into a single environment. The deepest directory of the address must contain at least one `\*.properties` file, while the absence of properties in the intermediate directories is allowed. Files from the parent directory are loaded first, so the values defined in the nested directory override the ones inherited from the parent. The error is thrown only if no `\*.properties` file is found in the deepest directory of the address.
+
+[source,dir,subs=attributes+]
+----
+└─ src/main/resources/properties
+                            └─  environment <1>
+                                    ├─ env <2>
+                                        └─ shop_name <3>
+                                                └─ environment.properties <4>
+----
+<1> Environment directory which contains all the environments properties;
+<2> General type of the environments;
+<3> A particular environment;
+<4> The deepest directory of the environment address, it must contain at least one `\*.properties` file;
+
+Multiple environments can be selected at once by separating their addresses with a comma, e.g. `configuration.environments=common,dev`. As well as the suites, environments are loaded one by one starting from the last one in the sequence, in other words, the values of the properties defined in the first environment take precedence over the values of the same properties defined in all subsequent environments. Every environment is loaded independently, i.e. the parent `\*.properties` files are re-read for each environment in the sequence, and the properties loaded later overwrite the keys already set, including keys set to an empty value.
+
+An environment can be marked as optional by appending `?` to it, e.g. `configuration.environments=common,local?`. In this case VIVIDUS tries to load properties from the path without the trailing `?` and continues execution if no `\*.properties` files are found.
 
 === Configuration sets
 
@@ -549,7 +583,6 @@ to make the filtering process more dynamic by using variables initialized during
 |`@skip`
 |Used to exclude particular scenarios from the test execution
 |===
-
 
 === 2D tags (@key  value)
 [cols="1,1,3,1", options="header"]
@@ -859,6 +892,51 @@ EOD
 ----
 +
 This approach can be used only when tests are run via Gradle.
+
+== Logging
+
+VIVIDUS uses https://logging.apache.org/log4j/2.x/[Log4j 2] for logging. On start-up the engine scans the classpath for
+all resources whose name matches the `log4j2-vividus*.xml` pattern, i.e. the core file `log4j2-vividus.xml` together with
+the files contributed by the plugins, and configures Log4j 2 with the combined set of these files.
+
+The core configuration writes logs to the console and to the `output/logs/log4j.log` file (rotated once it reaches 10 MB),
+sets the root logger to `INFO` level, and enables `DEBUG` level for the `org.vividus` logger.
+
+=== Configure log levels
+
+To change the log level of any logger, add a file matching the `log4j2-vividus*.xml` pattern to the test project
+resources (e.g. `src/main/resources/log4j2-vividus-custom.xml`). The file is picked up automatically and merged with
+the existing configuration, so it is enough to declare only the loggers whose level should be changed.
+
+.Enable `DEBUG` level for the given logger
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <Loggers>
+        <Logger name="org.vividus.selenium" level="DEBUG" />
+    </Loggers>
+</Configuration>
+----
+
+To enable `DEBUG` level for the entire `org.vividus` namespace at once, use the following configuration:
+
+.Enable `DEBUG` level for all VIVIDUS loggers
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <Loggers>
+        <Logger name="org.vividus" level="DEBUG" />
+    </Loggers>
+</Configuration>
+----
+
+The names of the loggers correspond to the fully qualified names of the classes producing the log entries, e.g. the
+logger for the class `org.vividus.selenium.WebDriverFactory` is `org.vividus.selenium.WebDriverFactory`.
+
+TIP: The same configuration can be provided by copying the core `log4j2-vividus.xml` file into the test project resources
+and editing the required logger levels in place.
 
 == Composite steps
 

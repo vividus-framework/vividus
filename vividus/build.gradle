@@ -72,15 +72,13 @@ dependencies {
     annotationProcessor platform('org.apache.logging.log4j:log4j-bom:2.26.1')
     annotationProcessor('org.apache.logging.log4j:log4j-core')
 
-    implementation('de.vandermeer:asciitable:0.3.2')
-
     // Meta filters based on Groovy
-    implementation('org.apache.groovy:groovy:6.0.0')
+    implementation('org.apache.groovy:groovy:6.0.1')
 
     // Spring
     implementation platform(libs.spring.bom)
     implementation(libs.spring.context)
-    implementation('org.springframework.vault:spring-vault-core:4.1.0')
+    implementation('org.springframework.vault:spring-vault-core:4.1.2')
 
     implementation(libs.jakarta.injectApi)
     implementation('commons-cli:commons-cli:1.11.0')
@@ -92,10 +90,10 @@ dependencies {
     implementation(libs.apache.commons.codec)
     implementation(libs.hamcrest)
     implementation(libs.guava)
-    implementation('io.github.classgraph:classgraph:4.8.196')
-    implementation('io.github.java-diff-utils:java-diff-utils:4.17')
-    implementation('org.apache.commons:commons-jexl3:3.6.4')
-    implementation('net.datafaker:datafaker:2.7.0')
+    implementation('io.github.classgraph:classgraph:5.0.0')
+    implementation('io.github.java-diff-utils:java-diff-utils:4.18')
+    implementation('org.apache.commons:commons-jexl3:3.7.1')
+    implementation('net.datafaker:datafaker:3.0.0')
 
     compileOnly("com.github.spotbugs:spotbugs-annotations:${spotbugsVersion}")
 

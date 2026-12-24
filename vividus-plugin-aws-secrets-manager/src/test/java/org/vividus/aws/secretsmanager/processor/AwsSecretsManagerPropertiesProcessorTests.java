@@ -56,6 +56,10 @@ class AwsSecretsManagerPropertiesProcessorTests
 {
     private static final String PROP_NAME = "property_name";
     private static final String SECRET_STRING = "{\"key\":\"value\"}";
+    private static final String PROFILE = "profileX";
+    private static final String PROFILE_FILE_ERROR = "profile file cannot be null";
+    private static final String RESOLUTION_FAILURE_PREFIX = "Failed to resolve secret 'secretName' from AWS Secrets "
+            + "Manager using profile '" + PROFILE + "' for property '" + PROP_NAME + "': ";
 
     private final TestLogger logger = TestLoggerFactory.getTestLogger(AwsSecretsManagerPropertiesProcessor.class);
 
@@ -115,15 +119,29 @@ class AwsSecretsManagerPropertiesProcessorTests
     @ParameterizedTest
     void shouldHandleResourceNotFoundExceptionFromCache(String valueToProcess)
     {
-        testSecretsManager("profileX", client -> {
+        testSecretsManager(PROFILE, client -> {
             when(client.getSecretValue(any(GetSecretValueRequest.class)))
                     .thenThrow(ResourceNotFoundException.builder().message("not found").build());
 
-            var exception = assertThrows(UncheckedExecutionException.class,
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                     () -> processor.processValue(PROP_NAME, valueToProcess));
-            assertEquals(
-                    "The requested secret 'secretName' was not found in AWS Secrets Manager using profile 'profileX'",
-                    exception.getCause().getMessage());
+            assertEquals(RESOLUTION_FAILURE_PREFIX + "the requested secret was not found", exception.getMessage());
+            assertEquals(UncheckedExecutionException.class, exception.getCause().getClass());
+            assertEquals(ResourceNotFoundException.class, exception.getCause().getCause().getClass());
+        });
+    }
+
+    @Test
+    void shouldIncludeSecretContextWhenResolutionFails()
+    {
+        testSecretsManager(PROFILE, client -> {
+            when(client.getSecretValue(any(GetSecretValueRequest.class)))
+                    .thenThrow(new IllegalArgumentException(PROFILE_FILE_ERROR));
+
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> processor.processValue(PROP_NAME, PROFILE + ", secretName/key"));
+            assertEquals(RESOLUTION_FAILURE_PREFIX + PROFILE_FILE_ERROR, exception.getMessage());
+            assertEquals(PROFILE_FILE_ERROR, exception.getCause().getCause().getMessage());
         });
     }
 
@@ -166,7 +184,6 @@ class AwsSecretsManagerPropertiesProcessorTests
         });
     }
 
-    @SuppressWarnings("PMD.CloseResource")
     void testSecretsManager(String profile, Consumer<SecretsManagerClient> clientConsumer)
     {
         try (var clientStatic = mockStatic(SecretsManagerClient.class);

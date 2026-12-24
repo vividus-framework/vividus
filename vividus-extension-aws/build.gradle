@@ -4,7 +4,7 @@ dependencies {
     api platform(libs.awssdk.bom)
     api('software.amazon.awssdk:auth')
     api('software.amazon.awssdk:aws-core')
-    api("org.vividus:jbehave-core:${versions.jbehave}")
+    api(libs.jbehave.core)
     implementation project(':vividus-test-context')
 
     testImplementation platform(libs.junit.bom)

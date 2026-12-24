@@ -219,7 +219,7 @@ public class SshSteps
     public void createFileOverSftp(String content, String destination, String connectionKey)
             throws CommandExecutionException
     {
-        executePutCommand(SftpCommand.PUT, List.of(content, destination), connectionKey);
+        executeSftpCommand(SftpCommand.PUT, List.of(content, destination), connectionKey);
     }
 
     /**
@@ -234,10 +234,26 @@ public class SshSteps
     public void copyFileOverSftp(String filePath, String destination, String connectionKey)
             throws CommandExecutionException
     {
-        executePutCommand(SftpCommand.PUT_FROM_FILE, List.of(filePath, destination), connectionKey);
+        executeSftpCommand(SftpCommand.PUT_FROM_FILE, List.of(filePath, destination), connectionKey);
     }
 
-    private void executePutCommand(SftpCommand command, List<String> parameters, String server)
+    /**
+     * Retrieves SSH connection parameters by key, opens SSH session and copies the remote file to the local
+     * destination. The file is transferred as raw bytes, so the step is suitable for binary files.
+     *
+     * @param remotePath    The remote file path.
+     * @param localPath     The local file destination.
+     * @param connectionKey The SSH connection key matching any of configured ones.
+     * @throws CommandExecutionException if any error happens during file download
+     */
+    @When("I copy remote file located at `$remotePath` to local file at `$localPath` on $connectionKey over SFTP")
+    public void copyRemoteFileOverSftp(String remotePath, String localPath, String connectionKey)
+            throws CommandExecutionException
+    {
+        executeSftpCommand(SftpCommand.GET_TO_FILE, List.of(remotePath, localPath), connectionKey);
+    }
+
+    private void executeSftpCommand(SftpCommand command, List<String> parameters, String server)
             throws CommandExecutionException
     {
         executeCommands(new Commands(null)

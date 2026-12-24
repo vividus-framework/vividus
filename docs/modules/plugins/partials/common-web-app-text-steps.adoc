@@ -2,7 +2,6 @@
 
 The context can be set by the <<_change_context,corresponding steps>>. If no context is set, the text will be searched across the whole page.
 
-
 ==== Validate the text exists
 
 Validates the text is present in the current context. The expected text is *case-sensitive*.
@@ -20,7 +19,6 @@ Given I am on page with URL `https://docs.vividus.dev/`
 Then text `Contact Us` exists
 ----
 
-
 ==== Validate the text does not exists
 
 Validates the text is not present in the current context.
@@ -37,7 +35,6 @@ Then text `$text` does not exist
 When I change context to element located by `id(code)`
 Then text `Deprecated` does not exist
 ----
-
 
 ==== Validate the text matches regular expression
 

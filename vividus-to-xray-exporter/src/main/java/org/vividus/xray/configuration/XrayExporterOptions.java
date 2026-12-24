@@ -163,6 +163,7 @@ public class XrayExporterOptions
         private String key;
         private String summary;
         private String description;
+        private String testPlanKey;
         private List<Path> attachments;
 
         public String getKey()
@@ -193,6 +194,16 @@ public class XrayExporterOptions
         public void setDescription(String description)
         {
             this.description = description;
+        }
+
+        public String getTestPlanKey()
+        {
+            return testPlanKey;
+        }
+
+        public void setTestPlanKey(String testPlanKey)
+        {
+            this.testPlanKey = testPlanKey;
         }
 
         public List<Path> getAttachments()

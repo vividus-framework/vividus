@@ -17,7 +17,6 @@ There are no required properties for the plugin.
 
 `location.zone-id` - Defines time zone which will be used. The default is set to a system default timezone. {java-api-docs-base-url}/docs/api/java.base/java/time/ZoneId.html[Time zone format]
 
-
 == xref:ROOT:glossary.adoc#_expression[Expressions]
 
 NOTE: The expression parameters marked with *bold* are mandatory.
@@ -109,7 +108,6 @@ Let's imagine the current date is `2020-11-23` and the time is `00:10:01`. Here 
 |Current date with the custom output format including time zone offset
 |===
 
-
 === `formatDate`
 
 Formats the input date to another format. Additionally, time zone can be changed in the output result.
@@ -196,7 +194,6 @@ For example, the expression `#{formatDate(2023-09-21T00:00:00, EEE\, dd MMM yyyy
 |Error: invalid output timezone
 |===
 
-
 === formatDateTo
 
 Formats the input date to the desired format. The format of the input date should be provided in the second parameter.
@@ -225,7 +222,6 @@ Formats the input date to the desired format. The format of the input date shoul
 |`#{formatDateTo("""Fri, 31 Mar 2017 07:20:43 GMT""", """EEE, dd MMM yyyy HH:mm:ss zzz""", yyyy-MM-dd\'T\'HH:mm:ss)}`
 |2017-03-31T07:20:43
 |===
-
 
 === `shiftDate`
 
@@ -259,7 +255,6 @@ Shifts the given input date for a given period in any direction (+/-).
 |`#{shiftDate("Wed\, 10 Apr\, 2019\, 07:20:43 GMT", "EEE\, dd MMM\, yyyy\, HH:mm:ss zzz", P1MT2H)}`
 |"Fri, 10 May, 2019, 09:20:43 GMT"
 |===
-
 
 === `diffDate`
 
@@ -418,7 +413,6 @@ Converts the input number of milliseconds from the https://en.wikipedia.org/wiki
 |2022-11-28T13:01:08.123
 |===
 
-
 == Steps
 
 === Compare date and current instant
@@ -433,7 +427,6 @@ Then the date '$date' is $comparisonRule current for $seconds seconds
 * `$date` - The date in the {iso-date-format-link} format.
 * `$comparisonRule` - xref:parameters:comparison-rule.adoc[The comparison rule].
 * `$seconds` - The expected number of seconds between the current instant and the provided date.
-
 
 .Validate the date is less than current for 10 seconds
 [source,gherkin]
@@ -453,7 +446,6 @@ Then the date '$date1' is $comparisonRule the date '$date2'
 * `$date1` - The first date in the {iso-date-format-link} format.
 * `$comparisonRule` - xref:parameters:comparison-rule.adoc[The comparison rule].
 * `$date2` - The second date in the {iso-date-format-link} format.
-
 
 .Compare dates
 [source,gherkin]

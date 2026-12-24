@@ -152,6 +152,10 @@ a|The `Test Execution` summary
 |false
 |The `Test Execution` description
 
+|`xray-exporter.test-execution.test-plan-key`
+|false
+|The Jira key of an existing `Test Plan` to link to a newly created `Test Execution`. This property is ignored when updating an existing execution.
+
 |===
 
 Test execution import varies depending on values in `xray-exporter.test-execution.key` and `xray-exporter.test-execution.summary`, the following matrix shows this behavior change:

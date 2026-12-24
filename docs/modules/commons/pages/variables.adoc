@@ -37,7 +37,6 @@ logged and variable will be kept unresolved).
 If the end of chain is reached and the variable is not resolved, the variable
 placeholder will be kept as is: `$\{variableName\}`.
 
-
 == Regular variables
 
 === Scopes
