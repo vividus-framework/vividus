@@ -25,6 +25,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -160,8 +161,10 @@ class DynamoDbStepsTests
 
             DynamoDbSteps steps = new DynamoDbSteps(null, clientsContext, variableContext);
             steps.executeQuery(PARTIQL_QUERY);
+            steps.executeQuery(PARTIQL_QUERY);
 
             verify(builder).build();
+            verify(amazonDynamoDB, times(2)).executeStatement(any(ExecuteStatementRequest.class));
         }
     }
 
