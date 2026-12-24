@@ -68,8 +68,9 @@ public class AwsServiceClientsTestContext implements AwsServiceClientsContext
     @Override
     public void putCredentialsProvider(AwsServiceClientScope scope, AwsCredentialsProvider credentialsProvider)
     {
-        getAwsServiceClients().clients.computeIfAbsent(scope,
-                k -> new AwsServiceClients()).credentialsProvider = credentialsProvider;
+        AwsServiceClients serviceClients = new AwsServiceClients();
+        serviceClients.credentialsProvider = credentialsProvider;
+        getAwsServiceClients().clients.put(scope, serviceClients);
     }
 
     @AfterScenario
