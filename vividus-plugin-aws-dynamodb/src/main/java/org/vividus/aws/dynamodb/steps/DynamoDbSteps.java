@@ -38,6 +38,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.ExecuteStatementRequest;
 import software.amazon.awssdk.services.dynamodb.model.ExecuteStatementResponse;
+import software.amazon.awssdk.services.sts.StsClient;
 import software.amazon.awssdk.services.sts.auth.StsAssumeRoleCredentialsProvider;
 
 public class DynamoDbSteps
@@ -150,6 +151,7 @@ public class DynamoDbSteps
             return DynamoDbClient.builder().build();
         }
         AwsCredentialsProvider credentialsProvider = StsAssumeRoleCredentialsProvider.builder()
+                .stsClient(StsClient.create())
                 .refreshRequest(r -> r.roleArn(roleArn).roleSessionName("Vividus"))
                 .build();
         return DynamoDbClient.builder().credentialsProvider(credentialsProvider).build();

@@ -57,6 +57,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.ExecuteStatementRequest;
 import software.amazon.awssdk.services.dynamodb.model.ExecuteStatementResponse;
+import software.amazon.awssdk.services.sts.StsClient;
 import software.amazon.awssdk.services.sts.auth.StsAssumeRoleCredentialsProvider;
 import software.amazon.awssdk.services.sts.model.AssumeRoleRequest;
 
@@ -153,11 +154,7 @@ class DynamoDbStepsTests
             dynamoDbClient.when(DynamoDbClient::builder).thenReturn(builder);
             when(builder.build()).thenReturn(amazonDynamoDB);
 
-            when(clientsContext.getServiceClient(any(), any())).thenAnswer(invocation ->
-            {
-                Supplier<DynamoDbClient> defaultClientSupplier = invocation.getArgument(1);
-                return defaultClientSupplier.get();
-            });
+            useDefaultClient();
 
             DynamoDbSteps steps = new DynamoDbSteps(null, clientsContext, variableContext);
             steps.executeQuery(PARTIQL_QUERY);
@@ -177,28 +174,24 @@ class DynamoDbStepsTests
                 .thenReturn(ExecuteStatementResponse.builder().build());
 
         try (MockedStatic<DynamoDbClient> dynamoDbClient = mockStatic(DynamoDbClient.class);
+                MockedStatic<StsClient> stsClient = mockStatic(StsClient.class);
                 MockedStatic<StsAssumeRoleCredentialsProvider> stsProvider = mockStatic(
                         StsAssumeRoleCredentialsProvider.class))
         {
-            DynamoDbClientBuilder builder = mock();
-            dynamoDbClient.when(DynamoDbClient::builder).thenReturn(builder);
-            when(builder.credentialsProvider(any())).thenReturn(builder);
-            when(builder.build()).thenReturn(amazonDynamoDB);
+            DynamoDbClientBuilder builder = mockDynamoDbBuilder(dynamoDbClient, amazonDynamoDB);
 
-            StsAssumeRoleCredentialsProvider.Builder stsBuilder = mock();
             StsAssumeRoleCredentialsProvider credentialsProvider = mock();
-            stsProvider.when(StsAssumeRoleCredentialsProvider::builder).thenReturn(stsBuilder);
+            StsClient client = mock();
+            stsClient.when(StsClient::create).thenReturn(client);
             ArgumentCaptor<Consumer<AssumeRoleRequest.Builder>> requestCaptor = ArgumentCaptor.forClass(Consumer.class);
-            when(stsBuilder.refreshRequest(requestCaptor.capture())).thenReturn(stsBuilder);
-            when(stsBuilder.build()).thenReturn(credentialsProvider);
+            StsAssumeRoleCredentialsProvider.Builder stsBuilder = mockStsBuilder(client, credentialsProvider,
+                    requestCaptor);
+            stsProvider.when(StsAssumeRoleCredentialsProvider::builder).thenReturn(stsBuilder);
 
-            when(clientsContext.getServiceClient(any(), any())).thenAnswer(invocation ->
-            {
-                Supplier<DynamoDbClient> defaultClientSupplier = invocation.getArgument(1);
-                return defaultClientSupplier.get();
-            });
+            useDefaultClient();
 
             DynamoDbSteps steps = new DynamoDbSteps(ROLE_ARN, clientsContext, variableContext);
+            steps.executeQuery(PARTIQL_QUERY);
             steps.executeQuery(PARTIQL_QUERY);
 
             AssumeRoleRequest.Builder assumeRoleRequestBuilder = mock(RETURNS_SELF);
@@ -206,9 +199,49 @@ class DynamoDbStepsTests
             verify(assumeRoleRequestBuilder).roleArn(ROLE_ARN);
             verify(assumeRoleRequestBuilder).roleSessionName("Vividus");
 
-            verify(builder).credentialsProvider(credentialsProvider);
-            verify(builder).build();
+            stsClient.verify(StsClient::create);
+            verifyClientAndProvider(builder, stsBuilder, credentialsProvider, client);
         }
+    }
+
+    private static void verifyClientAndProvider(DynamoDbClientBuilder builder,
+            StsAssumeRoleCredentialsProvider.Builder stsBuilder, StsAssumeRoleCredentialsProvider credentialsProvider,
+            StsClient client)
+    {
+        verify(stsBuilder).stsClient(client);
+        verify(stsBuilder).build();
+        verify(builder).credentialsProvider(credentialsProvider);
+        verify(builder).build();
+    }
+
+    private void useDefaultClient()
+    {
+        when(clientsContext.getServiceClient(any(), any())).thenAnswer(invocation ->
+        {
+            Supplier<DynamoDbClient> defaultClientSupplier = invocation.getArgument(1);
+            return defaultClientSupplier.get();
+        });
+    }
+
+    private static DynamoDbClientBuilder mockDynamoDbBuilder(MockedStatic<DynamoDbClient> dynamoDbClient,
+            DynamoDbClient client)
+    {
+        DynamoDbClientBuilder builder = mock();
+        dynamoDbClient.when(DynamoDbClient::builder).thenReturn(builder);
+        when(builder.credentialsProvider(any())).thenReturn(builder);
+        when(builder.build()).thenReturn(client);
+        return builder;
+    }
+
+    private static StsAssumeRoleCredentialsProvider.Builder mockStsBuilder(StsClient client,
+            StsAssumeRoleCredentialsProvider credentialsProvider,
+            ArgumentCaptor<Consumer<AssumeRoleRequest.Builder>> requestCaptor)
+    {
+        StsAssumeRoleCredentialsProvider.Builder builder = mock();
+        when(builder.stsClient(client)).thenReturn(builder);
+        when(builder.refreshRequest(requestCaptor.capture())).thenReturn(builder);
+        when(builder.build()).thenReturn(credentialsProvider);
+        return builder;
     }
 
     @SuppressWarnings("PMD.CloseResource")
