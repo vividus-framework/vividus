@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import org.apache.hc.client5.http.DnsResolver;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.protocol.RedirectStrategy;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpRequestInterceptor;
@@ -53,7 +53,7 @@ public class HttpClientConfig
     private DnsResolver dnsResolver;
     private boolean circularRedirectsAllowed;
     private String cookieSpec;
-    private HttpRequestRetryStrategy httpRequestRetryStrategy;
+    private RequestRetryStrategy httpRequestRetryStrategy;
     private List<HttpResponseHandler> httpResponseHandlers;
     private Map<String, HttpContextConfig> httpContextConfig;
 
@@ -239,12 +239,12 @@ public class HttpClientConfig
         this.cookieSpec = cookieSpec;
     }
 
-    public HttpRequestRetryStrategy getHttpRequestRetryStrategy()
+    public RequestRetryStrategy getHttpRequestRetryStrategy()
     {
         return httpRequestRetryStrategy;
     }
 
-    public void setHttpRequestRetryStrategy(HttpRequestRetryStrategy httpRequestRetryStrategy)
+    public void setHttpRequestRetryStrategy(RequestRetryStrategy httpRequestRetryStrategy)
     {
         this.httpRequestRetryStrategy = httpRequestRetryStrategy;
     }
