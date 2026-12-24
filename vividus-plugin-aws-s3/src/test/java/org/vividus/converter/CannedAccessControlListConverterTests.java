@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 
@@ -40,10 +41,10 @@ class CannedAccessControlListConverterTests
         assertEquals(expected, converter.convertValue(input, ObjectCannedACL.class));
     }
 
-    @Test
-    void shouldThrowExceptionAtInvalidInput()
+    @ParameterizedTest
+    @ValueSource(strings = {"any", "null"})
+    void shouldThrowExceptionAtInvalidInput(String input)
     {
-        String input = "any";
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
             () -> converter.convertValue(input, ObjectCannedACL.class));
         assertEquals(input + " is not a valid canned access control list", exception.getMessage());

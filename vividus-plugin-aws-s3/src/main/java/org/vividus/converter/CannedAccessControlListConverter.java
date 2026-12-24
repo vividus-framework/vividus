@@ -29,6 +29,7 @@ public class CannedAccessControlListConverter extends FunctionalParameterConvert
     public CannedAccessControlListConverter()
     {
         super(acl -> Stream.of(ObjectCannedACL.values())
+                .filter(value -> value != ObjectCannedACL.UNKNOWN_TO_SDK_VERSION)
                 .filter(value -> value.toString().equalsIgnoreCase(acl))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(acl + " is not a valid canned access control list")));
