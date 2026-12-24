@@ -13,11 +13,11 @@ The plugin attempts to find AWS credentials by using https://docs.aws.amazon.com
 . In the _instance profile credentials_, which exist within the instance metadata associated with the IAM role for the EC2 instance. This step is available only when running your application on an Amazon EC2 instance, but provides the greatest ease of use and best security when working with Amazon EC2 instances.
 . If the plugin still hasn’t found credentials by this point, client creation fails with an exception.
 
-See the official https://docs.aws.amazon.com/sdk-for-java/v2/developer-guide/credentials-chain.html["Working with AWS Credentials"] guide to get more details.
+See the official https://docs.aws.amazon.com/sdk-for-java/v2/developer-guide/credentials-chain.html#credentials-default["Working with AWS Credentials"] guide to get more details.
 
 === Region Selection
 
-The plugin attempts to find AWS region by using https://docs.aws.amazon.com/sdk-for-java/v2/developer-guide/region-selection.html[the default region provider chain]. The provider chain looks for a region using the provided below options one by one starting from the top. If region is found at some point, the search stops and further options are not evaluated.
+The plugin attempts to find AWS region by using https://docs.aws.amazon.com/sdk-for-java/v2/developer-guide/region-selection.html#automatically-determine-the-aws-region-from-the-environment[the default region provider chain]. The provider chain looks for a region using the provided below options one by one starting from the top. If region is found at some point, the search stops and further options are not evaluated.
 
 . The property: `system.aws.region`.
 . Environment variable: `AWS_REGION`.
