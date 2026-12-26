@@ -35,7 +35,7 @@ configurations {
          }
      }
 
-     implementation platform('com.google.zxing:zxing-parent:3.5.4')
+     implementation platform('com.google.zxing:zxing-parent:3.6.0')
      implementation('com.google.zxing:core')
      implementation('com.google.zxing:javase')
 
