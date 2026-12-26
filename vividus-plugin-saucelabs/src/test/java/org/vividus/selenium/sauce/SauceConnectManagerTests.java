@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -68,8 +68,8 @@ class SauceConnectManagerTests
         var options = mock(SauceConnectOptions.class);
         when(options.build(anyString())).thenReturn(OPTIONS);
         sauceConnectManager.start(options);
-        verify(sauceTunnelManager).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, null, OPTIONS, logger, System.out,
-                Boolean.TRUE, null, true);
+        verify(sauceTunnelManager).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, OPTIONS, logger, System.out,
+                Boolean.TRUE);
     }
 
     @Test
@@ -77,8 +77,8 @@ class SauceConnectManagerTests
     {
         var options = startConnection();
         var tunnelName = sauceConnectManager.start(options);
-        verify(sauceTunnelManager, times(1)).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, null, OPTIONS, logger,
-                System.out, Boolean.TRUE, null, true);
+        verify(sauceTunnelManager, times(1)).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, OPTIONS, logger,
+                System.out, Boolean.TRUE);
         assertEquals(tunnelName, sauceConnectManager.start(options));
     }
 
@@ -123,8 +123,8 @@ class SauceConnectManagerTests
         sauceConnectManager.start(options);
         sauceConnectManager.stop();
         sauceConnectManager.start(options);
-        verify(sauceTunnelManager, times(2)).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, null, OPTIONS, logger,
-                System.out, Boolean.TRUE, null, true);
+        verify(sauceTunnelManager, times(2)).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, OPTIONS, logger,
+                System.out, Boolean.TRUE);
         verifyStop(times(1));
     }
 
@@ -133,8 +133,8 @@ class SauceConnectManagerTests
         var options = mock(SauceConnectOptions.class);
         when(options.build(anyString())).thenReturn(OPTIONS);
         sauceConnectManager.start(options);
-        verify(sauceTunnelManager).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, null, OPTIONS, logger, System.out,
-                Boolean.TRUE, null, true);
+        verify(sauceTunnelManager).openConnection(USERNAME, ACCESS_KEY, DATA_CENTER, OPTIONS, logger, System.out,
+                Boolean.TRUE);
         return options;
     }
 
