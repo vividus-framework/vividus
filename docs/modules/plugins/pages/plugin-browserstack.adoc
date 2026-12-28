@@ -1,5 +1,6 @@
 :test-cloud-name: BrowserStack
 :test-cloud-key: browserstack
+:test-cloud-profile: browserstack/web/desktop
 :test-cloud-link: https://www.browserstack.com/
 :test-cloud-capabilities: https://www.browserstack.com/app-automate/capabilities?tag=w3c
 

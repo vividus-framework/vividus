@@ -1,9 +1,13 @@
+ifndef::test-cloud-profile[]
+:test-cloud-profile: {test-cloud-key}/web
+endif::[]
+
 {test-cloud-name} profiles can be enabled by adding the corresponding entry to `configuration.profiles` property.
 
 .Configure Chrome on {test-cloud-name}
 [source,properties,subs="attributes+"]
 ----
-configuration.profiles={test-cloud-key}/web,web/desktop/chrome
+configuration.profiles={test-cloud-profile},web/desktop/chrome
 ----
 
 [IMPORTANT]
