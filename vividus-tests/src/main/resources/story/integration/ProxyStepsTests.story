@@ -20,10 +20,10 @@ Then number of HTTP GET, POST requests with URL pattern `https://httpbingo\.org/
 Scenario: Verify URL and URL query HTTP message parts in step "When I capture HTTP $httpMethods request with URL pattern `$urlPattern` and save $httpMessagePart to $scopes variable `$variableName`"
 Meta:
     @issueId 1248; 1388
-Given I am on page with URL `https://www.google.com/search?q=vividus`
-When I capture HTTP GET or POST request with URL pattern `.*/search.*=vividus` and save URL to scenario variable `URL`
-Then `${URL}` is equal to `https://www.google.com/search?q=vividus`
-When I capture HTTP GET request with URL pattern `.*/search.*=vividus` and save URL query to scenario variable `query`
+Given I am on page with URL `https://httpbingo.org/get?q=vividus`
+When I capture HTTP GET or POST request with URL pattern `.*/get.*=vividus` and save URL to scenario variable `URL`
+Then `${URL}` is equal to `https://httpbingo.org/get?q=vividus`
+When I capture HTTP GET request with URL pattern `.*/get.*=vividus` and save URL query to scenario variable `query`
 Then `${query.q[0]}` is equal to `vividus`
 Then `${query.q}` is equal to `[vividus]`
 Then `${query}` is equal to `{q=[vividus]}`
@@ -74,15 +74,15 @@ Meta:
 Given I am on page with URL `${vividus-test-site-url}/frames.html`
 When I switch to frame located by `<frameId>`
 Then number of elements found by `<elementId>` is = `0`
-When I mock HTTP responses with request URL which CONTAINS `example.com` using response code `200`, content `#{loadBinaryResource(page.html)}` and headers:
+When I mock HTTP responses with request URL which CONTAINS `saucedemo.com` using response code `200`, content `#{loadBinaryResource(page.html)}` and headers:
 |name        |value    |
 |Content-Type|text/html|
 When I refresh page
 When I switch to frame located by `<frameId>`
-Then number of elements found by `<elementId>` is = `1`
+When I wait until element located by `<elementId>` appears
 Examples:
-|frameId       |elementId|
-|id(exampleCom)|id(sw)   |
+|frameId         |elementId|
+|id(saucedemoCom)|id(sw)   |
 
 Scenario: Verify step When I mock HTTP responses with request URL which $comparisonRule `$url` using response code `$responseCode`, content `$payload` and headers:$headers
 Meta:
@@ -99,15 +99,15 @@ Meta:
 Given I am on page with URL `${vividus-test-site-url}/frames.html`
 When I switch to frame located by `<frameId>`
 Then number of elements found by `<elementSelector>` is = `1`
-When I mock HTTP responses with request URL which CONTAINS `example.com` using response code `404` and headers:
+When I mock HTTP responses with request URL which CONTAINS `saucedemo.com` using response code `404` and headers:
 |name          |value|
 |Content-Length|0    |
 When I refresh page
 When I switch to frame located by `<frameId>`
 Then number of elements found by `<elementSelector>` is = `0`
 Examples:
-|frameId       |elementSelector|
-|id(exampleCom)|cssSelector(h1)|
+|frameId         |elementSelector |
+|id(saucedemoCom)|id(login-button)|
 
 Scenario: Verify step When I clear proxy mocks
 Meta:

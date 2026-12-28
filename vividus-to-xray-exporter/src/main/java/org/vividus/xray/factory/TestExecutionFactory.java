@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -51,6 +51,10 @@ public class TestExecutionFactory
         TestExecutionInfo info = new TestExecutionInfo();
         info.setSummary(testExecutionOptions.getSummary());
         info.setDescription(testExecutionOptions.getDescription());
+        if (testExecutionOptions.getKey() == null)
+        {
+            info.setTestPlanKey(testExecutionOptions.getTestPlanKey());
+        }
         testExecution.setInfo(info);
 
         List<TestExecutionItem> tests = scenarios.stream().map(TestExecutionFactory::createTestInfo).toList();

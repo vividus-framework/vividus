@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.vividus.model.jbehave.Example;
 import org.vividus.model.jbehave.Examples;
 import org.vividus.model.jbehave.Scenario;
@@ -58,6 +61,7 @@ class TestExecutionFactoryTests
     private static final String KEY = "TEST-EXEC-KEY";
     private static final String SUMMARY = "summary";
     private static final String DESCRIPTION = "description";
+    private static final String TEST_PLAN_KEY = "PLAN-1";
 
     @Spy private XrayExporterOptions xrayExporterOptions;
     @InjectMocks private TestExecutionFactory factory;
@@ -126,6 +130,7 @@ class TestExecutionFactoryTests
         executionOptions.setKey(KEY);
         executionOptions.setSummary(null);
         executionOptions.setDescription(null);
+        executionOptions.setTestPlanKey(TEST_PLAN_KEY);
 
         TestExecution execution = factory.create(List.of());
 
@@ -134,6 +139,23 @@ class TestExecutionFactoryTests
         assertNotNull(info);
         assertNull(info.getSummary());
         assertNull(info.getDescription());
+        assertNull(info.getTestPlanKey());
+    }
+
+    @Test
+    void shouldCreateTestExecutionLinkedToTestPlan()
+    {
+        MapConfigurationPropertySource source = new MapConfigurationPropertySource(Map.of(
+                "xray-exporter.test-execution.summary", SUMMARY,
+                "xray-exporter.test-execution.test-plan-key", TEST_PLAN_KEY));
+        XrayExporterOptions options = new Binder(source).bind("xray-exporter", XrayExporterOptions.class).get();
+        xrayExporterOptions.setTestExecutionOptions(options.getTestExecutionOptions());
+
+        TestExecution execution = factory.create(List.of());
+
+        assertNull(execution.getTestExecutionKey());
+        assertEquals(SUMMARY, execution.getInfo().getSummary());
+        assertEquals(TEST_PLAN_KEY, execution.getInfo().getTestPlanKey());
     }
 
     private static void assertExecutedItem(TestExecutionItem item, TestExecutionItemStatus status)

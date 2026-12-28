@@ -1,1 +1,0 @@
-implementation(group: 'com.microsoft.sqlserver', name: 'mssql-jdbc', version: '12.10.0.jre11')

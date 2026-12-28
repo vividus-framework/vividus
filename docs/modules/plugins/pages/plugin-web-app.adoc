@@ -91,12 +91,16 @@ web.driver.<browser>.driver-executable-path=/path/to/driver/executable
 
 where `<browser>` is one of the following values:
 
-- `chrome`
-- `firefox`
-- `safari`
-- `iexplore`
-- `edge`
-- `opera`
+* `chrome`
+* `firefox`
+* `safari`
+* `iexplore`
+* `edge`
+* `opera`
+
+NOTE: Configuring the driver path is optional. By default the driver matching the installed browser version is resolved automatically, so the manual configuration is only needed when the automatic resolution is not possible or an explicit driver version is required.
+
+NOTE: Newer browser versions are supported as they are released.
 
 === Configure browser path
 
@@ -113,10 +117,10 @@ web.driver.<browser>.binary-path=/path/to/custom/browser/executable
 
 where `<browser>` is one of the following values:
 
-- `chrome`
-- `firefox`
-- `edge`
-- `opera`
+* `chrome`
+* `firefox`
+* `edge`
+* `opera`
 
 === Configure Basic authentication for Chromium browsers
 It is allowed to add predefined configurations for
@@ -209,7 +213,6 @@ When I compare against baseline with name `inlined-image` from image `#{decodeDa
 |`#{decodeDataUrl(data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==)}`  |`Hello, World!`
 |`#{decodeDataUrl(data:image/png;base64,iVBORw....)}`             |Image binary data.
 |===
-
 
 == xref:commons:variables.adoc[Dynamic variables]
 
@@ -672,7 +675,6 @@ Then dropdown located by `id(colors)` contains options:
 
 IMPORTANT: The item is an option. The state (`true` or `false`) specifies whether the item is selected.
 
-
 ==== Validate the first selected option
 
 Verifies if dropdown located by locator exists and first selected option.
@@ -695,7 +697,6 @@ Then dropdown located `$locator` exists and selected option is `$option`
 ----
 Then dropdown located by `id(colors)` exists and selected option is `Blue`
 ----
-
 
 ==== Add an option to the mutli-select dropdown
 
@@ -723,7 +724,6 @@ When I add `$option` to selection in dropdown located `$locator`
 When I add `Two` to selection in dropdown located by `id(numbers)`
 ----
 
-
 ==== Select the option
 
 Selects option in dropdown
@@ -749,7 +749,6 @@ When I select `$option` in dropdown located `$locator`
 ----
 When I select `Red` in dropdown located by `id(colors)`
 ----
-
 
 === Cookie Steps
 
@@ -1665,50 +1664,10 @@ Then value `$value` is selected in slider located by `$locator`
 Then value `50` is selected in slider located by `id(test_slider)`
 ----
 
-=== Mobile Emulation
+:selenium: true
+include::partial$common-web-app-mobile-emulation-steps.adoc[conditional="selenium"]
 
-==== Emulate mobile device
-
-Emulates mobile device using the provided configuration.
-
-IMPORTANT: The step is only supported by Chrome browser.
-
-[source,gherkin]
-----
-When I emulate mobile device with configuration:`$jsonConfiguration`
-----
-
-* `$jsonConfiguration` - The JSON containing https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setDeviceMetricsOverride[device metrics] to override.
-
-.Emulate iPhone 14 Pro Max
-[source,gherkin]
-----
-When I emulate mobile device with configuration:`{
-    "width": 430,
-    "height": 932,
-    "deviceScaleFactor": 3,
-    "mobile": true
-}`
-----
-
-==== Reset mobile device emulation
-
-Resets the mobile device emulation returning the browser to its initial state.
-
-IMPORTANT: The step is only supported by Chrome browser.
-
-IMPORTANT: The step ignores the `web/desktop/chrome/mobile_emulation/phone` profile settings when returning the browser to its initial state.
-
-[source,gherkin]
-----
-When I reset mobile device emulation
-----
-
-.Resets device metrics to defaults
-[source,gherkin]
-----
-When I reset mobile device emulation
-----
+include::partial$common-web-app-network-conditions-steps.adoc[]
 
 === Geolocation emulation
 
@@ -1825,6 +1784,85 @@ When I configure browser permissions:
 |persistent storage|granted|https://example.com|
 ----
 
+=== Mobile web steps
+
+When running web tests on real mobile devices or emulators/simulators, it may be necessary to interact with components
+from the native mobile context (e.g., permission pop-ups). The following steps can be used to achieve this.
+
+==== Switch to mobile native context
+
+Switches context to a mobile native context.
+
+[source,gherkin]
+----
+When I switch to native context
+----
+
+.Allow to use device location on Android
+[source,gherkin]
+----
+Given I am on page with URL `https://the-internet.herokuapp.com/geolocation`
+When I click on element located by `buttonName(Where am I?)`
+When I switch to native context
+When I click on element located by `xpath(.//android.widget.Button[@text='Allow while visiting the site'])`
+When I switch to web view with name that is equal to `CHROMIUM`
+----
+
+==== Switch to web view by name
+
+Switches context to a web view with name that matches the specified comparison rule.
+
+[source,gherkin]
+----
+When I switch to web view with name that $comparisonRule `$value`
+----
+
+* `$comparisonRule` - xref:parameters:string-comparison-rule.adoc[The web view name comparison rule].
+* `$value` - The value to find the target web view.
+
+.Allow to use device location on iOS
+[source,gherkin]
+----
+Given I am on page with URL `https://the-internet.herokuapp.com/geolocation`
+When I click on element located by `buttonName(Where am I?)`
+When I switch to native context
+When I click on element located by `id(Allow)`
+When I switch to web view with name that contains `WEBVIEW`
+----
+
+==== Execute steps in mobile native context
+Executes the provided steps in the mobile native context. If the current context is not the mobile native
+context, it switches to the mobile native context, executes the provided steps, and then switches back to the
+original context. The key advantage of this step is that it is not needed to know the name of the original context.
+
+[source,gherkin]
+----
+When I execute steps in native context:$stepsToExecute
+----
+
+* `$stepsToExecute` - The xref:ROOT:glossary.adoc#_examplestable[ExamplesTable] with a single column containing the steps to execute.
+
+.Allow to use device location on Android
+[source,gherkin]
+----
+Given I am on page with URL `https://the-internet.herokuapp.com/geolocation`
+When I click on element located by `buttonName(Where am I?)`
+When I execute steps in native context:
+| step                                                                                                        |
+| When I click on element located by `xpath(.//android.widget.Button[@text='Allow while visiting the site'])` |
+
+----
+
+.Allow to use device location on iOS
+[source,gherkin]
+----
+Given I am on page with URL `https://the-internet.herokuapp.com/geolocation`
+When I click on element located by `buttonName(Where am I?)`
+When I execute steps in native context:
+| step                                           |
+| When I click on element located by `id(Allow)` |
+----
+
 == Tips & Tricks
 
 === Validate URL host of the opened page
@@ -1866,3 +1904,29 @@ Then `${current-page-url}` matches `.+\/relative\/url.+`
 
 * `$\{current-page-url}` is the <<Current page URL,current page URL>> dynamic variable.
 * `.+\/relative\/url.+` is a regular expression to match the expected part of the page URL.
+
+=== Typing large text into the field
+
+Sometimes, large amounts of text may be entered into the field very slowly, only partially,
+or not at all. This happens because the system types the text character by character.
+With large texts, this becomes inefficient, may cause performance issues, timeouts, or truncation.
+
+The following workarounds can be used:
+
+.Add large text to the field in chunks
+[source,gherkin]
+----
+When I execute steps while counter is less than or equal to 10 with increment 1 starting from 1:
+|step|
+|When I add `#{generate(regexify '[a-z]{3000}')}` to field located by `id(description)`|
+----
+
+.Use clipboard instead of typing large text
+[source,gherkin]
+----
+When I execute javascript `navigator.clipboard.writeText("#{generate(regexify '[a-z]{30000}')}");`
+When I execute sequence of actions:
+|type    |argument                |
+|CLICK   |id(description)         |
+|KEY_DOWN|OS_INDEPENDENT_CONTROL,V|
+----

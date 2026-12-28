@@ -1,5 +1,6 @@
 :test-cloud-name: BrowserStack
 :test-cloud-key: browserstack
+:test-cloud-profile: browserstack/web/desktop
 :test-cloud-link: https://www.browserstack.com/
 :test-cloud-capabilities: https://www.browserstack.com/app-automate/capabilities?tag=w3c
 
@@ -12,7 +13,7 @@ The plugin defines profiles with a set of the preconfigured properties.
 [cols="1,2"]
 |===
 
-|`browserstack/web`
+|`browserstack/web/desktop`
 |Use in conjunction with xref:plugins:plugin-web-app.adoc#_desktop[web application profiles].
 
 |`browserstack/web/phone`
@@ -118,8 +119,8 @@ Saves network traffic captured during application run into variable. The network
 When I save BrowserStack network logs to $scopes variable `$variableName`
 ----
 
-. `$scopes` - xref:commons:variables.adoc#_scopes[The comma-separated set of the variables scopes].
-. `$variableName` - name of variable to save network logs
+* `$scopes` - xref:commons:variables.adoc#_scopes[The comma-separated set of the variables scopes].
+* `$variableName` - name of variable to save network logs
 
 See <<_enable_network_capturing>>
 

@@ -17,6 +17,10 @@ When I ESTABLISH baseline with name `ios-low-dpr`
 When I close mobile application
 
 
+Scenario: Verify step: 'Given I start mobile application'
+Given I start mobile application
+
+
 Scenario: Verify step: 'Given I start mobile application with capabilities:$capabilities'
 Meta:
     @targetPlatform ios

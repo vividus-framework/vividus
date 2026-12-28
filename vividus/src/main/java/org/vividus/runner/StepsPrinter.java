@@ -20,15 +20,16 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.CommandLineParser;
 import org.apache.commons.cli.DefaultParser;
-import org.apache.commons.cli.HelpFormatter;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
+import org.apache.commons.cli.help.HelpFormatter;
 import org.apache.commons.io.FileUtils;
 import org.vividus.configuration.Vividus;
 import org.vividus.runner.StepsCollector.Step;
@@ -54,14 +55,15 @@ public final class StepsPrinter
 
         if (commandLine.hasOption(helpOption.getOpt()))
         {
-            new HelpFormatter().printHelp("StepPrinter", options);
+            HelpFormatter.builder().get().printHelp("StepPrinter", null, options, null, false);
             return;
         }
 
         Vividus.init();
         Set<Step> steps = StepsCollector.getSteps();
 
-        int maxLocationLength = steps.stream().map(Step::getLocation).mapToInt(String::length).max().orElse(0);
+        int maxLocationLength = steps.stream().map(Step::getLocation).filter(Objects::nonNull).mapToInt(String::length)
+                .max().orElse(0);
 
         List<String> stepsLines = steps.stream()
                 .map(s -> String.format("%-" + (maxLocationLength + 1) + "s %-24s%s %s",

@@ -1,15 +1,16 @@
 project.description = 'VIVIDUS extension for AWS Cloud'
 
 dependencies {
-    api platform(group: 'com.amazonaws', name: 'aws-java-sdk-bom', version: '1.12.787')
-    api(group: 'com.amazonaws', name: 'aws-java-sdk-core')
-    api(group: 'org.vividus', name: 'jbehave-core', version: versions.jbehave)
+    api platform(libs.awssdk.bom)
+    api('software.amazon.awssdk:auth')
+    api('software.amazon.awssdk:aws-core')
+    api(libs.jbehave.core)
     implementation project(':vividus-test-context')
 
-    testImplementation platform(group: 'org.junit', name: 'junit-bom', version: '5.13.3')
-    testImplementation(group: 'org.junit.jupiter', name: 'junit-jupiter')
-    testRuntimeOnly('org.junit.platform:junit-platform-launcher')
-    testImplementation(group: 'org.hamcrest', name: 'hamcrest', version: '3.0')
-    testImplementation platform(group: 'org.mockito', name: 'mockito-bom', version: '5.18.0')
-    testImplementation(group: 'org.mockito', name: 'mockito-junit-jupiter')
+    testImplementation platform(libs.junit.bom)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platformLauncher)
+    testImplementation(libs.hamcrest)
+    testImplementation platform(libs.mockito.bom)
+    testImplementation(libs.mockito.junitJupiter)
 }

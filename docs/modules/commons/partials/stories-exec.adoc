@@ -55,7 +55,6 @@ apply from: "${buildSystemPath}/vividus-test-project.gradle"
 ----
 ====
 
-
 === Write exit code to a file
 
 The following command-line option can be used to write an exit code to a file:

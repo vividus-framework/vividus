@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,13 +24,16 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -41,12 +44,14 @@ import com.github.valfirst.slf4jtest.TestLogger;
 import com.github.valfirst.slf4jtest.TestLoggerFactory;
 import com.github.valfirst.slf4jtest.TestLoggerFactoryExtension;
 
+import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.vividus.http.client.HttpResponse;
@@ -57,6 +62,7 @@ import org.vividus.util.json.JsonUtils;
 class SslLabsClientTests
 {
     private static final String SSL_LABS_HOST = "https://api.ssllabs.com";
+    private static final String SSL_LABS_EMAIL = "test@example.com";
     private static final String ANALYZED_HOST = "www.example.com";
     private static final int SERVICE_IS_OVERLOADED = 529;
 
@@ -75,18 +81,24 @@ class SslLabsClientTests
         {
             duration.when(() -> Duration.ofMinutes(10)).thenReturn(Duration.ZERO);
             duration.when(() -> Duration.ofSeconds(30)).thenReturn(Duration.ZERO);
-            client = new SslLabsClient(httpClient, new JsonUtils(), SSL_LABS_HOST);
+            client = new SslLabsClient(httpClient, new JsonUtils(), SSL_LABS_HOST, SSL_LABS_EMAIL);
         }
     }
 
     @Test
-    void shouldPerformSslScan() throws IOException
+    void shouldPerformSslScan() throws IOException, URISyntaxException
     {
         String response = "{\"status\":\"READY\",\"endpoints\":[{\"ipAddress\":\"216.24.57.253\","
                 + "\"statusMessage\":\"Ready\",\"grade\":\"A+\"},{\"ipAddress\":\"216.24.57.3\",\"grade\":\"T\"}]}";
         mockResponse(response);
         assertEquals(Grade.T, client.performSslScan(ANALYZED_HOST).get());
         assertThat(logger.getLoggingEvents(), is(List.of()));
+        var captor = ArgumentCaptor.forClass(ClassicHttpRequest.class);
+        verify(httpClient, atLeastOnce()).execute(captor.capture());
+        ClassicHttpRequest request = captor.getValue();
+        assertEquals(URI.create(SSL_LABS_HOST + "/api/v4/analyze?host=" + ANALYZED_HOST + "&fromCache=on&maxAge=1"),
+                request.getUri());
+        assertEquals(SSL_LABS_EMAIL, request.getFirstHeader("email").getValue());
     }
 
     @Test
@@ -95,7 +107,7 @@ class SslLabsClientTests
         try (var grade = mockStatic(Grade.class))
         {
             var ioException = mock(IOException.class);
-            when(httpClient.doHttpGet(any(URI.class))).thenThrow(ioException);
+            when(httpClient.execute(any(ClassicHttpRequest.class))).thenThrow(ioException);
             assertEquals(Optional.empty(), client.performSslScan(ANALYZED_HOST));
             grade.verify(() -> Grade.fromString(anyString()), never());
             assertThat(logger.getLoggingEvents(),
@@ -119,7 +131,7 @@ class SslLabsClientTests
             HttpResponse httpResponse = new HttpResponse();
             httpResponse.setStatusCode(statusCode);
             httpResponse.setResponseBody(response.getBytes(StandardCharsets.UTF_8));
-            when(httpClient.doHttpGet(any(URI.class))).thenReturn(httpResponse);
+            when(httpClient.execute(any(ClassicHttpRequest.class))).thenReturn(httpResponse);
             assertEquals(Optional.empty(), client.performSslScan(ANALYZED_HOST));
             grade.verify(() -> Grade.fromString(anyString()), never());
             assertThat(logger.getLoggingEvents(), hasItems(
@@ -175,6 +187,6 @@ class SslLabsClientTests
         HttpResponse httpResponse = new HttpResponse();
         httpResponse.setStatusCode(HttpStatus.SC_OK);
         httpResponse.setResponseBody(response.getBytes(StandardCharsets.UTF_8));
-        when(httpClient.doHttpGet(any(URI.class))).thenReturn(httpResponse);
+        when(httpClient.execute(any(ClassicHttpRequest.class))).thenReturn(httpResponse);
     }
 }

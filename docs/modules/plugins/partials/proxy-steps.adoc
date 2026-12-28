@@ -108,7 +108,6 @@ Then `${data.responseBody.text}` is equal to `{"status": "ok"}`
 Then `${data.responseBody.mimeType}` is equal to `application/json`
 ----
 
-
 ==== Wait for the HTTP request
 
 {proxy}
@@ -136,7 +135,6 @@ When I wait until HTTP $httpMethods request with URL pattern `$urlPattern` exist
 When I wait until HTTP GET or POST request with URL pattern `https://www.google.com/search?q=vividus` is captured
 Then number of HTTP GET or POST requests with URL pattern `https://www.google.com/search?q=vividus` is equal to `1`
 ----
-
 
 ==== Add headers to the HTTP request
 
@@ -167,7 +165,6 @@ Then a JSON element from '$\{response}' by the JSON path '$.headers' is equal to
 'ignoring extra fields
 ----
 
-
 ==== Clear the recordings
 
 {proxy}
@@ -192,7 +189,6 @@ When I clear network recordings
 Then number of HTTP GET requests with URL pattern 'https://www.google.com/search?q=vividus' is equal to `0`
 ----
 
-
 ==== Clear the mocks
 
 {proxy}
@@ -213,7 +209,6 @@ When I clear proxy mocks
 {given-step}
 Then number of elements found by `id(sw)` is = `0`
 ----
-
 
 ==== Mock the HTTP response by methods with content
 
@@ -242,7 +237,6 @@ When I mock HTTP POST responses with request URL which CONTAINS `example` using 
 |Content-Type|application/json|
 ----
 
-
 ==== Mock the HTTP response with content
 
 {proxy}
@@ -269,7 +263,6 @@ When I mock HTTP responses with request URL which CONTAINS `example.com` using r
 |name        |value    |
 |Content-Type|text/html|
 ----
-
 
 ==== Mock the HTTP response without content
 

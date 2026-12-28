@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2024 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,12 +33,14 @@ import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
 
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.dataformat.javaprop.JavaPropsMapper;
 
 import org.apache.commons.collections4.map.CaseInsensitiveMap;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 public class PropertyMapper implements IPropertyMapper
 {
@@ -53,7 +55,7 @@ public class PropertyMapper implements IPropertyMapper
         this.propertyParser = propertyParser;
         SimpleModule module = new SimpleModule();
         deserializers.forEach(deserializer -> module.addDeserializer(getType(deserializer), deserializer));
-        javaPropsMapper = new JavaPropsMapper();
+        javaPropsMapper = JavaPropsMapper.builder().enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS).build();
         javaPropsMapper.setPropertyNamingStrategy(namingStrategy).registerModule(module);
         javaPropsMapper.findAndRegisterModules();
     }
@@ -146,7 +148,7 @@ public class PropertyMapper implements IPropertyMapper
     {
         return propertyNames.stream().map(propertyName ->
         {
-            String propertyNameWithoutPrefix = StringUtils.removeStart(propertyName, propertyPrefix);
+            String propertyNameWithoutPrefix = Strings.CS.removeStart(propertyName, propertyPrefix);
             return StringUtils.substringBefore(propertyNameWithoutPrefix, propertyPrefixSeparator);
         }).collect(toSet());
     }
@@ -155,7 +157,7 @@ public class PropertyMapper implements IPropertyMapper
     {
         return properties.entrySet().stream()
                 .filter(e -> e.getKey().startsWith(propertyFamily))
-                .collect(toMap(e -> StringUtils.removeStart(e.getKey(), propertyFamily), Entry::getValue));
+                .collect(toMap(e -> Strings.CS.removeStart(e.getKey(), propertyFamily), Entry::getValue));
     }
 
     protected String getPropertyPrefixSeparator()

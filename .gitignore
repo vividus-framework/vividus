@@ -1,6 +1,10 @@
 #Ignore Gradle cache
 .gradle
 
+# Ignore generated Gradle wrapper
+/gradle/wrapper/gradle-wrapper.jar
+/gradle/wrapper/gradle-wrapper.properties
+
 #Ignore IDE project files
 .settings
 .project

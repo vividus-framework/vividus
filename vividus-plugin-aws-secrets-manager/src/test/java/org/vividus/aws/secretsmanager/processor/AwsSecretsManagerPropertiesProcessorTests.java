@@ -1,0 +1,207 @@
+/*
+ * Copyright 2019-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.vividus.aws.secretsmanager.processor;
+
+import static com.github.valfirst.slf4jtest.LoggingEvent.info;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Properties;
+import java.util.function.Consumer;
+
+import com.github.valfirst.slf4jtest.TestLogger;
+import com.github.valfirst.slf4jtest.TestLoggerFactory;
+import com.github.valfirst.slf4jtest.TestLoggerFactoryExtension;
+import com.google.common.util.concurrent.UncheckedExecutionException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClientBuilder;
+import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
+import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueResponse;
+import software.amazon.awssdk.services.secretsmanager.model.ResourceNotFoundException;
+
+@ExtendWith({ MockitoExtension.class, TestLoggerFactoryExtension.class })
+class AwsSecretsManagerPropertiesProcessorTests
+{
+    private static final String PROP_NAME = "property_name";
+    private static final String SECRET_STRING = "{\"key\":\"value\"}";
+    private static final String PROFILE = "profileX";
+    private static final String PROFILE_FILE_ERROR = "profile file cannot be null";
+    private static final String RESOLUTION_FAILURE_PREFIX = "Failed to resolve secret 'secretName' from AWS Secrets "
+            + "Manager using profile '" + PROFILE + "' for property '" + PROP_NAME + "': ";
+
+    private final TestLogger logger = TestLoggerFactory.getTestLogger(AwsSecretsManagerPropertiesProcessor.class);
+
+    private AwsSecretsManagerPropertiesProcessor processor;
+
+    @BeforeEach
+    void setUp()
+    {
+        processor = new AwsSecretsManagerPropertiesProcessor();
+    }
+
+    @CsvSource(value = {
+        "default;sec/ret;sec/ret/key",
+        "default;sec/ret;sec/ret/key:fallback",
+        "custom;secret;custom, secret/key",
+        "custom;secret;custom, secret/key:fallback"
+    }, delimiter = ';')
+    @ParameterizedTest
+    void shouldProcessValue(String profile, String secretId, String valueToProcess)
+    {
+        var result = GetSecretValueResponse.builder().secretString(SECRET_STRING).build();
+
+        testSecretsManager(profile, client -> {
+            var requestCaptor = ArgumentCaptor.forClass(GetSecretValueRequest.class);
+            when(client.getSecretValue(requestCaptor.capture())).thenReturn(result);
+
+            String value = processor.processValue(PROP_NAME, valueToProcess);
+            assertEquals("value", value);
+            assertEquals(secretId, requestCaptor.getValue().secretId());
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionForInvalidFormat()
+    {
+        var exception = assertThrows(IllegalArgumentException.class,
+                () -> processor.processValue("test", "invalid-format"));
+        assertEquals(
+                "The expected property value format is AWS_SECRETS_MANAGER(profile, "
+                        + "secret/secret_key:default_value) "
+                        + "or AWS_SECRETS_MANAGER(secret/secret_key:default_value)",
+                exception.getMessage());
+    }
+
+    @Test
+    void shouldNotProcessPropertiesWhenProcessorDisabled()
+    {
+        var properties = new Properties();
+        properties.put("property", "AWS_SECRETS_MANAGER(profile, secret/test)");
+        assertEquals(properties, processor.processProperties(properties));
+    }
+
+    @ValueSource(strings = {
+        "profileX, secretName/key",
+        "profileX, secretName/key:local-default"
+    })
+    @ParameterizedTest
+    void shouldHandleResourceNotFoundExceptionFromCache(String valueToProcess)
+    {
+        testSecretsManager(PROFILE, client -> {
+            when(client.getSecretValue(any(GetSecretValueRequest.class)))
+                    .thenThrow(ResourceNotFoundException.builder().message("not found").build());
+
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> processor.processValue(PROP_NAME, valueToProcess));
+            assertEquals(RESOLUTION_FAILURE_PREFIX + "the requested secret was not found", exception.getMessage());
+            assertEquals(UncheckedExecutionException.class, exception.getCause().getClass());
+            assertEquals(ResourceNotFoundException.class, exception.getCause().getCause().getClass());
+        });
+    }
+
+    @Test
+    void shouldIncludeSecretContextWhenResolutionFails()
+    {
+        testSecretsManager(PROFILE, client -> {
+            when(client.getSecretValue(any(GetSecretValueRequest.class)))
+                    .thenThrow(new IllegalArgumentException(PROFILE_FILE_ERROR));
+
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> processor.processValue(PROP_NAME, PROFILE + ", secretName/key"));
+            assertEquals(RESOLUTION_FAILURE_PREFIX + PROFILE_FILE_ERROR, exception.getMessage());
+            assertEquals(PROFILE_FILE_ERROR, exception.getCause().getCause().getMessage());
+        });
+    }
+
+    @CsvSource(value = {
+        "default;sec/ret;sec/ret/missing-key:local-default;local-default",
+        "custom;secret;custom, secret/missing-key:local-default;local-default",
+        "custom;secret;custom, secret/missing-key:;''"
+    }, delimiter = ';')
+    @ParameterizedTest
+    void shouldUseDefaultValueWhenSecretKeyIsMissing(String profile, String secretId, String valueToProcess,
+            String expectedValue)
+    {
+        var result = GetSecretValueResponse.builder().secretString(SECRET_STRING).build();
+
+        testSecretsManager(profile, client -> {
+            when(client.getSecretValue(any(GetSecretValueRequest.class))).thenReturn(result);
+
+            assertEquals(expectedValue, processor.processValue(PROP_NAME, valueToProcess));
+            assertThat(logger.getLoggingEvents(), is(List.of(info(
+                    "The secret key '{}' was not found in the secret '{}' retrieved from AWS Secrets Manager "
+                            + "using profile '{}'. Using default value for property '{}'",
+                    "missing-key", secretId, profile, PROP_NAME))));
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenSecretKeyIsMissingAndNoDefaultValue()
+    {
+        var result = GetSecretValueResponse.builder().secretString(SECRET_STRING).build();
+
+        testSecretsManager("default", client -> {
+            when(client.getSecretValue(any(GetSecretValueRequest.class))).thenReturn(result);
+
+            var exception = assertThrows(IllegalArgumentException.class,
+                    () -> processor.processValue(PROP_NAME, "secret/missing-key"));
+            assertEquals(
+                    "The secret key 'missing-key' was not found in the secret 'secret' retrieved from AWS Secrets "
+                            + "Manager using profile 'default'",
+                    exception.getMessage());
+        });
+    }
+
+    void testSecretsManager(String profile, Consumer<SecretsManagerClient> clientConsumer)
+    {
+        try (var clientStatic = mockStatic(SecretsManagerClient.class);
+             var profileCredentialsProvider = mockStatic(ProfileCredentialsProvider.class))
+        {
+            ProfileCredentialsProvider.Builder providerBuilder = mock();
+            ProfileCredentialsProvider provider = mock();
+            profileCredentialsProvider.when(ProfileCredentialsProvider::builder).thenReturn(providerBuilder);
+            when(providerBuilder.profileName(profile)).thenReturn(providerBuilder);
+            when(providerBuilder.build()).thenReturn(provider);
+
+            SecretsManagerClientBuilder clientBuilder = mock(SecretsManagerClientBuilder.class);
+            SecretsManagerClient client = mock(SecretsManagerClient.class);
+            clientStatic.when(SecretsManagerClient::builder).thenReturn(clientBuilder);
+            when(clientBuilder.credentialsProvider(provider)).thenReturn(clientBuilder);
+            when(clientBuilder.build()).thenReturn(client);
+
+            clientConsumer.accept(client);
+        }
+    }
+}

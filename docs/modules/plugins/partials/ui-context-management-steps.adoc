@@ -57,7 +57,6 @@ When I change context to element located `id(first-row)` in scope of current con
 Then number of elements found by `id(table)` is equal to `0`
 ----
 
-
 ==== Reset context
 
 Resets the context if it was set previously.

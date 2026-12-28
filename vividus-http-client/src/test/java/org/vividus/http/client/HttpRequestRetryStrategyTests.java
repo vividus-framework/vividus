@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,15 +24,19 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.io.entity.StringEntity;
-import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.util.TimeValue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -45,23 +49,23 @@ import org.vividus.http.exception.HttpRequestBuildException;
 
 class HttpRequestRetryStrategyTests
 {
-    private static final String POST = "POST";
+    private static final String PATH = "/";
     private static final StringEntity REQUEST_ENTITY = new StringEntity("request", StandardCharsets.UTF_8);
 
     static Stream<Arguments> dataProvider()
     {
         return Stream.of(
-                arguments(List.of(POST), HttpMethod.GET,  null,           true),
-                arguments(List.of(POST), HttpMethod.POST, REQUEST_ENTITY, true),
-                arguments(List.of(),     HttpMethod.POST, REQUEST_ENTITY, false),
-                arguments(null,          HttpMethod.GET,  null,           true),
-                arguments(null,          HttpMethod.POST, REQUEST_ENTITY, false)
+                arguments(List.of(Method.POST), HttpMethod.GET,  null,           true),
+                arguments(List.of(Method.POST), HttpMethod.POST, REQUEST_ENTITY, true),
+                arguments(List.of(),            HttpMethod.POST, REQUEST_ENTITY, false),
+                arguments(null,                 HttpMethod.GET,  null,           true),
+                arguments(null,                 HttpMethod.POST, REQUEST_ENTITY, false)
         );
     }
 
     @ParameterizedTest
     @MethodSource("dataProvider")
-    void testHandleAsIdempotent(List<String> methods, HttpMethod method, HttpEntity entity, boolean expected)
+    void testHandleAsIdempotent(List<Method> methods, HttpMethod method, HttpEntity entity, boolean expected)
             throws HttpRequestBuildException
     {
         var handler = new HttpRequestRetryStrategy(1, Duration.ofMillis(1), null);
@@ -71,16 +75,17 @@ class HttpRequestRetryStrategyTests
                 .withHttpMethod(method)
                 .withContent(entity)
                 .build();
-        assertEquals(expected, handler.handleAsIdempotent(httpRequest));
+        assertEquals(expected, handler.isIdempotent(httpRequest));
     }
 
     @Test
     void shouldSetRetryInterval()
     {
         var retryInterval = 123;
-        var strategy = new HttpRequestRetryStrategy(1, Duration.ofMillis(retryInterval), null);
+        var strategy = new HttpRequestRetryStrategy(1, Duration.ofMillis(retryInterval), Set.of(500));
         var expected = TimeValue.of(retryInterval, TimeUnit.MILLISECONDS);
-        assertEquals(expected, strategy.getRetryInterval(mock(HttpResponse.class), 1, mock(HttpContext.class)));
+        assertEquals(Optional.of(expected), strategy.retryRequest(getRequest(),
+                responseWithStatusCode(500), 1, null));
     }
 
     @ParameterizedTest
@@ -92,8 +97,38 @@ class HttpRequestRetryStrategyTests
     void shouldTakeIntoAccountParametersWhileCheckingForRetry(int executionCount, int statusCode, boolean retry)
     {
         var strategy = new HttpRequestRetryStrategy(1, Duration.ofMillis(1), Set.of(statusCode));
-        var response = mock(HttpResponse.class);
-        when(response.getCode()).thenReturn(500);
-        assertEquals(retry, strategy.retryRequest(response, executionCount, null));
+        assertEquals(retry, strategy.retryRequest(getRequest(),
+                responseWithStatusCode(500), executionCount, null).isPresent());
+    }
+
+    @Test
+    void shouldNotRetryDefaultStatusCodesWhenNoneConfigured()
+    {
+        var strategy = new HttpRequestRetryStrategy(1, Duration.ofMillis(1), null);
+        assertEquals(Optional.empty(), strategy.retryRequest(getRequest(),
+                responseWithStatusCode(503), 1, null));
+    }
+
+    @Test
+    void shouldHonorRetryAfterHeader()
+    {
+        var strategy = new HttpRequestRetryStrategy(1, Duration.ofMillis(1), Set.of(503));
+        var response = responseWithStatusCode(503);
+        when(response.getFirstHeader(HttpHeaders.RETRY_AFTER))
+                .thenReturn(new BasicHeader(HttpHeaders.RETRY_AFTER, "2"));
+        assertEquals(Optional.of(TimeValue.ofSeconds(2)),
+                strategy.retryRequest(getRequest(), response, 1, null));
+    }
+
+    private static HttpRequest getRequest()
+    {
+        return new BasicHttpRequest(Method.GET, PATH);
+    }
+
+    private static HttpResponse responseWithStatusCode(int statusCode)
+    {
+        HttpResponse response = mock();
+        when(response.getCode()).thenReturn(statusCode);
+        return response;
     }
 }

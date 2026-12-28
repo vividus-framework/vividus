@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2024 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.hc.client5.http.DnsResolver;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.protocol.RedirectStrategy;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpRequestInterceptor;
@@ -262,7 +262,7 @@ class HttpClientConfigTests
     @Test
     void testGetAndSetHttpRequestRetryHandler()
     {
-        HttpRequestRetryStrategy handler = mock(HttpRequestRetryStrategy.class);
+        RequestRetryStrategy handler = mock();
         config.setHttpRequestRetryStrategy(handler);
         assertEquals(handler, config.getHttpRequestRetryStrategy());
     }
