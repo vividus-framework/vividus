@@ -10,8 +10,8 @@ Scenario: [iOS] Verify that dpr is not cached (dpr for iPhone 7 Simulator is 2.0
 Meta:
     @targetPlatform ios
 Given I start mobile application with capabilities:
-|name       |value             |
-|deviceName |iPhone 7 Simulator|
+| name              | value              |
+| appium:deviceName | iPhone 7 Simulator |
 When I ESTABLISH baseline with name `ios-low-dpr`
 When I close mobile application
 

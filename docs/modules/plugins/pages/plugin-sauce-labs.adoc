@@ -39,6 +39,8 @@ Required properties:
 * `selenium.grid.device-name`
 * `selenium.grid.appium-version`
 * `selenium.grid.platform-version`
+
+Appium-specific capabilities must use the W3C `appium:` namespace, for example `selenium.grid.capabilities.appium\:app`.
 |===
 
 include::partial$test-cloud-usage.adoc[]
@@ -139,7 +141,7 @@ selenium.grid.appium-version=2.0.0
 selenium.grid.platform-version=16.2
 
 # https://docs.saucelabs.com/mobile-apps/app-storage/
-selenium.grid.capabilities.app=myapp.app
+selenium.grid.capabilities.appium\:app=myapp.app
 ----
 
 .Configuration snippet to run mobile app tests using Android Emulator on Sauce Labs US West data center
@@ -154,7 +156,7 @@ selenium.grid.appium-version=2.0.0
 selenium.grid.platform-version=13.0
 
 # https://docs.saucelabs.com/mobile-apps/app-storage/
-selenium.grid.capabilities.app=myapp.apk
+selenium.grid.capabilities.appium\:app=myapp.apk
 ----
 
 == Sauce Orchestrate
