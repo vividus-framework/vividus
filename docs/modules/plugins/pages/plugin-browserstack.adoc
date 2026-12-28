@@ -1,5 +1,6 @@
 :test-cloud-name: BrowserStack
 :test-cloud-key: browserstack
+:test-cloud-profile: browserstack/web/desktop
 :test-cloud-link: https://www.browserstack.com/
 :test-cloud-capabilities: https://www.browserstack.com/app-automate/capabilities?tag=w3c
 
@@ -12,7 +13,7 @@ The plugin defines profiles with a set of the preconfigured properties.
 [cols="1,2"]
 |===
 
-|`browserstack/web`
+|`browserstack/web/desktop`
 |Use in conjunction with xref:plugins:plugin-web-app.adoc#_desktop[web application profiles].
 
 |`browserstack/web/phone`

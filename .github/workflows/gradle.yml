@@ -892,7 +892,7 @@ jobs:
         run: |
           declare -a profiles=( iexplore firefox safari )
           for profile in "${profiles[@]}"; do
-            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.profiles=browserstack/web,web/desktop/${profile} \
+            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.profiles=browserstack/web/desktop,web/desktop/${profile} \
                                                   -Pvividus.configuration.suites=health_check \
                                                   -Pvividus.selenium.grid.username=${BROWSERSTACK_USER} \
                                                   -Pvividus.selenium.grid.password=${BROWSERSTACK_KEY} \
@@ -903,7 +903,7 @@ jobs:
           declare -a geolocationProfiles=( chrome edge )
           for profile in "${geolocationProfiles[@]}"; do
             # 0 - Default, 1 - Allow, 2 - Block
-            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.profiles=browserstack/web,web/desktop/${profile} \
+            ./gradlew :vividus-tests:debugStories -Pvividus.configuration.profiles=browserstack/web/desktop,web/desktop/${profile} \
                                                   -Pvividus.web.driver.${profile}.experimental-options='{"prefs": {"profile": {"default_content_setting_values": {"geolocation": 1}}}}' \
                                                   -Pvividus.configuration.suites= \
                                                   -Pvividus.batch-1.resource-location=story/web/permissions \
