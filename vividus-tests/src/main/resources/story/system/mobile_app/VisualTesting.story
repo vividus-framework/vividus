@@ -6,12 +6,12 @@ Examples:
 /data/tables/system/mobile_app/locators/${target-platform}.table
 
 
-Scenario: [iOS] Verify that dpr is not cached (dpr for iPhone 7 Simulator is 2.0)
+Scenario: [iOS] Verify that dpr is not cached (dpr for iPhone 8 Simulator is 2.0)
 Meta:
     @targetPlatform ios
 Given I start mobile application with capabilities:
 | name              | value              |
-| appium:deviceName | iPhone 7 Simulator |
+| appium:deviceName | iPhone 8 Simulator |
 When I ESTABLISH baseline with name `ios-low-dpr`
 When I close mobile application
 
