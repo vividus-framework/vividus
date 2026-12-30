@@ -390,9 +390,16 @@ When I reset context
 Scenario: Verify step: 'When I execute javascript `$script` with arguments:$args' on iOS
 Meta:
     @targetPlatform ios
-When I execute javascript `mobile: getContexts` with arguments:
-|value                     |type  |
-|{"waitForWebviewMs": 1000}|object|
+When I execute javascript `mobile: swipe` with arguments:
+|value                 |type  |
+|{"direction" : "left"}|object|
+Then number of elements found by `accessibilityId(<firstItemAccessibilityId>)` is = `0`
+Then number of elements found by `accessibilityId(<secondItemAccessibilityId>)` is = `1`
+When I execute javascript `mobile: swipe` with arguments:
+|value                  |type  |
+|{"direction" : "right"}|object|
+Then number of elements found by `accessibilityId(<firstItemAccessibilityId>)` is = `1`
+Then number of elements found by `accessibilityId(<secondItemAccessibilityId>)` is = `0`
 
 
 Scenario: Verify step: 'When I execute javascript `$script` with arguments:$args' on Android
