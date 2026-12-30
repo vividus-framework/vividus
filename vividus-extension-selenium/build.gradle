@@ -19,11 +19,11 @@ configurations {
      implementation project(':vividus-soft-assert')
      api project(':vividus-extension-ui')
 
-     api platform('org.seleniumhq.selenium:selenium-bom:4.33.0')
+     api platform('org.seleniumhq.selenium:selenium-bom:4.34.0')
      api('org.seleniumhq.selenium:selenium-api')
      api('org.seleniumhq.selenium:selenium-support')
      api('org.seleniumhq.selenium:selenium-remote-driver')
-     api('io.appium:java-client:9.2.2')
+     api('io.appium:java-client:9.5.0')
 
      api('com.github.pazone:ashot:12cfadadac')
 
