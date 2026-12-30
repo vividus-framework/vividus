@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -77,8 +77,7 @@ public class SauceConnectManager implements TunnelManager<SauceConnectOptions>
                 synchronized (sauceTunnelManager)
                 {
                     sauceTunnelManager.openConnection(sauceLabsUsername, sauceLabsAccessKey, sauceLabsDataCenter,
-                            null, sauceConnectDescriptor.getOptions(), LOGGER, System.out, Boolean.TRUE,
-                            null, true);
+                            sauceConnectDescriptor.getOptions(), LOGGER, System.out, Boolean.TRUE);
                 }
             }
             catch (IOException e)

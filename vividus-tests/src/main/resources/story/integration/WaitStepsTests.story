@@ -11,11 +11,13 @@ When I change context to element located by `cssSelector(.external)`
 When I COMPARE_AGAINST baseline with name `moving-element-after-stopping#{eval(isWindows ? '-windows' : '')}`
 When I reset context
 
-Scenario: Step verification "When I wait until element located by '$locator' disappears"
+Scenario: Step verification: "When I wait until all elements located by `$locator` disappear", "When I wait until element located by '$locator' disappears"
 Given I am on page with URL `${vividus-test-site-url}/elementState.html`
 Given I initialize scenario variable `disappearing-locator` with value `By.id(element-to-hide)`
 Then number of elements found by `${disappearing-locator}` is equal to `1`
 When I click on element located by `id(button-hide)`
+When I wait until all elements located by `${disappearing-locator}` disappear
+!-- Deprecated
 When I wait until element located by `${disappearing-locator}` disappears
 Then number of elements found by `${disappearing-locator}` is equal to `0`
 
@@ -78,8 +80,8 @@ When I wait until page title contains `Alert`
 
 Scenario: Verify step: 'When I wait until frame with name `$frameName` appears and I switch to it'
 Given I am on page with URL `${vividus-test-site-url}/frames.html`
-When I wait until frame with name `exampleCom` appears and I switch to it
-Then text `Example Domain` exists
+When I wait until frame with name `saucedemoCom` appears and I switch to it
+Then text `Swag Labs` exists
 
 Scenario: Verify step: 'Then element located by `$locator` appears in `$timeout`', 'When I wait until element located by `$locator` appears in `$timeout`'
 When I wait until element located by `id(non-existent-element)` appears in `PT4S`

@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ import javax.net.ssl.SSLContext;
 
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.hc.client5.http.DnsResolver;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.Credentials;
 import org.apache.hc.client5.http.auth.CredentialsProvider;
@@ -543,7 +543,7 @@ class HttpClientFactoryTests
         CookieStore cookieStore = new BasicCookieStore();
         when(cookieStoreProvider.getCookieStore()).thenReturn(cookieStore);
         config.setCookieStoreProvider(cookieStoreProvider);
-        HttpRequestRetryStrategy retryStrategy = mock();
+        RequestRetryStrategy retryStrategy = mock();
         config.setHttpRequestRetryStrategy(retryStrategy);
         try (var connectionManagerBuilderStaticMock = mockStatic(PoolingHttpClientConnectionManagerBuilder.class);
                 var winHttpClients = mockStatic(WinHttpClients.class);
@@ -573,7 +573,7 @@ class HttpClientFactoryTests
                     argThat(connectionConfig -> connectionConfig.getConnectTimeout().toMilliseconds() == connectTimeout
                             && connectionConfig.getSocketTimeout().toMilliseconds() == socketTimeout));
             verify(mockedHttpClientBuilder).setDefaultCookieStore(cookieStore);
-            verify(mockedHttpClientBuilder).setRetryStrategy(retryStrategy);
+            verify(mockedHttpClientBuilder).setRequestRetryStrategy(retryStrategy);
             verify(mockedHttpClientBuilder).setRedirectStrategy(redirectStrategy);
             verify(mockedHttpClientBuilder).setDefaultRequestConfig(
                     argThat(config -> config.getConnectionRequestTimeout().toMilliseconds() == connectionRequestTimeout

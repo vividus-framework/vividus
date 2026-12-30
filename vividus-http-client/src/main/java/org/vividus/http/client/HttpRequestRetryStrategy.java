@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2023 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,32 +21,51 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.core5.http.HttpRequest;
+import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.util.TimeValue;
 
-public class HttpRequestRetryStrategy extends DefaultHttpRequestRetryStrategy
+/**
+ * Retry strategy using configured response codes and additional idempotent methods.
+ */
+public class HttpRequestRetryStrategy extends DefaultRequestRetryStrategy
 {
-    private List<String> idempotentMethodsSendingRequestBody;
+    private List<Method> idempotentMethodsSendingRequestBody;
+    private final Set<Integer> statusCodes;
 
+    /**
+     * Creates a retry strategy.
+     * @param maxRetries the maximum number of retries
+     * @param retryInterval the default interval between response retries
+     * @param statusCodes response status codes to retry, or null for none
+     */
     public HttpRequestRetryStrategy(int maxRetries, Duration retryInterval, Set<Integer> statusCodes)
     {
-        super(maxRetries, TimeValue.of(retryInterval), Set.of(), Optional.ofNullable(statusCodes).orElseGet(Set::of));
+        super(maxRetries, TimeValue.ZERO_MILLISECONDS, TimeValue.of(retryInterval));
+        this.statusCodes = Set.copyOf(Optional.ofNullable(statusCodes).orElseGet(Set::of));
     }
 
     @Override
-    protected boolean handleAsIdempotent(final HttpRequest request)
+    protected boolean isIdempotent(final HttpRequest request)
     {
-        boolean idempotent = super.handleAsIdempotent(request);
+        boolean idempotent = super.isIdempotent(request);
         if (idempotent || idempotentMethodsSendingRequestBody == null)
         {
             return idempotent;
         }
-        String method = request.getMethod().toUpperCase();
+        Method method = Method.normalizedValueOf(request.getMethod());
         return idempotentMethodsSendingRequestBody.contains(method);
     }
 
-    public void setIdempotentMethodsSendingRequestBody(List<String> idempotentMethodsSendingRequestBody)
+    @Override
+    protected boolean isRecoverable(HttpResponse response)
+    {
+        return statusCodes.contains(response.getCode());
+    }
+
+    public void setIdempotentMethodsSendingRequestBody(List<Method> idempotentMethodsSendingRequestBody)
     {
         this.idempotentMethodsSendingRequestBody = idempotentMethodsSendingRequestBody;
     }

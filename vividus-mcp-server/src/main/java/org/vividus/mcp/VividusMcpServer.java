@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,21 +19,25 @@ package org.vividus.mcp;
 import java.io.IOException;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
+import org.jspecify.annotations.Nullable;
 import org.vividus.mcp.tool.VividusTool;
-import org.vividus.mcp.tool.VividusToolParameters;
 
+import io.modelcontextprotocol.json.McpJsonMapper;
+import io.modelcontextprotocol.json.jackson3.JacksonMcpJsonMapper;
 import io.modelcontextprotocol.server.McpServer;
 import io.modelcontextprotocol.server.McpServerFeatures;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
 import io.modelcontextprotocol.spec.McpServerTransportProvider;
+import tools.jackson.databind.json.JsonMapper;
 
 public class VividusMcpServer
 {
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final McpJsonMapper mcpJsonMapper = new JacksonMcpJsonMapper(JsonMapper.builder().build());
 
     private final List<VividusTool> tools;
 
@@ -46,9 +50,9 @@ public class VividusMcpServer
     {
         List<SyncToolSpecification> toolSpecs = tools.stream().map(this::asToolSpecification).toList();
 
-        McpServerTransportProvider transportProvider = new StdioServerTransportProvider(objectMapper);
+        McpServerTransportProvider transportProvider = new StdioServerTransportProvider(mcpJsonMapper);
         McpServer.sync(transportProvider)
-                 .serverInfo("vividus-mcp-server", "0.6.16")
+                 .serverInfo("vividus-mcp-server", "0.6.19")
                  .capabilities(McpSchema.ServerCapabilities.builder()
                      .tools(true)
                      .build())
@@ -58,28 +62,35 @@ public class VividusMcpServer
 
     private McpServerFeatures.SyncToolSpecification asToolSpecification(VividusTool tool)
     {
-        VividusToolParameters params = tool.getParameters();
-        return new McpServerFeatures.SyncToolSpecification(
-                new McpSchema.Tool(params.name(), params.description(), params.schema()), (exchange, args) ->
-                {
+        return McpServerFeatures.SyncToolSpecification.builder()
+                .tool(tool.getMcpTool())
+                .callHandler((exchange, request) -> {
                     try
                     {
-                        String content = objectMapper.writeValueAsString(tool.getContent());
-                        return new McpSchema.CallToolResult(content, false);
+                        String content = mcpJsonMapper.writeValueAsString(tool.getContent());
+                        return McpSchema.CallToolResult.builder()
+                                .content(List.of(new McpSchema.TextContent(content)))
+                                .isError(false)
+                                .build();
                     }
                     catch (IOException e)
                     {
-                        return new McpSchema.CallToolResult(e.getMessage(), true);
+                        return McpSchema.CallToolResult.builder()
+                                .content(List.of(new McpSchema.TextContent(e.getMessage())))
+                                .isError(true)
+                                .build();
                     }
-                });
+                })
+                .build();
     }
 
     public static class StepInfo
     {
         private final String name;
+        @JsonInclude(Include.NON_NULL)
         private final String module;
 
-        public StepInfo(String name, String module)
+        public StepInfo(@Nullable String name, String module)
         {
             this.name = name;
             this.module = module;

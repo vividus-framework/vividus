@@ -42,7 +42,6 @@ IMPORTANT: `RESOLVING_VARIABLES_EAGERLY` transformer supports only `NEXT_BATCHES
 |@env ${currentEnv}|${variable_ref}|
 ----
 
-
 == RESOLVING_EXPRESSIONS_EAGERLY
 
 `RESOLVING_EXPRESSIONS_EAGERLY` transformer processes expressions which are used inside xref:ROOT:glossary.adoc#_examplestable[ExamplesTable] eagerly, i.e. at the table loading stage.
@@ -559,7 +558,6 @@ will result in the following xref:ROOT:glossary.adoc#_examplestable[ExamplesTabl
 |`0`
 |The start index. Negative integer numbers are allowed.
 |===
-
 
 .Usage of `INDEXING` transformer with `ASCENDING` order. The following transformer:
 [source,gherkin]

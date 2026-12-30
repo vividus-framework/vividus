@@ -120,6 +120,10 @@ public class ExcelSheetWriter
             else
             {
                 String cellContentFromExampleTable = cells.get(index);
+                if (cellContentFromExampleTable == null)
+                {
+                    return;
+                }
                 Cell cellExcel = row.createCell(index);
                 Matcher cellTypeMatcher = CELL_WITH_TYPE_PATTERN.matcher(cellContentFromExampleTable);
                 if (cellTypeMatcher.matches())

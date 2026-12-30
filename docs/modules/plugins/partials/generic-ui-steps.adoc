@@ -65,7 +65,6 @@ When I wait until number of elements located by `tagName(img)` is equal to `5`
 When I wait until number of elements located by `tagName(img):1` is equal to `5`
 ----
 
-
 === Wait for element to stop moving
 
 Waits for element with the specified locator to stop moving.
@@ -107,7 +106,6 @@ When I save `$attributeName` attribute value of context element to $scopes varia
 When I change context to element located by `id(username)`
 When I save `innerText` attribute value of context element to SCENARIO variable `username`
 ----
-
 
 === Save the attribute value of the element
 

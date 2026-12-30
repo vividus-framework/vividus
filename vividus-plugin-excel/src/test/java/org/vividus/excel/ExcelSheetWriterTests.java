@@ -17,6 +17,7 @@
 package org.vividus.excel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
@@ -123,6 +124,40 @@ class ExcelSheetWriterTests
 
         assertDataInSheet(pathTemp, 0, sheetA, EXPECTED_DATA);
         assertDataInSheet(pathTemp, 1, sheetB, EXPECTED_DATA);
+    }
+
+    @Test
+    void shouldCreateExcelWithNullPlaceholder() throws IOException
+    {
+        var content = new ExamplesTable("""
+                {nullPlaceholder=NULL}
+                |ColumnA|ColumnB|ColumnA|
+                |NULL   |value1 |NULL   |
+                |value2 |NULL   |value3 |
+                |       |NULL   |       |""");
+
+        var pathTemp = createExcelFile();
+        EXCEL_SHEET_WRITER.createExcel(pathTemp, Optional.of(TEST_SHEET_NAME), content);
+
+        try (var workbook = new XSSFWorkbook(Files.newInputStream(pathTemp)))
+        {
+            var sheet = workbook.getSheetAt(0);
+            var firstRow = sheet.getRow(1);
+            assertEquals(1, firstRow.getPhysicalNumberOfCells());
+            assertNull(firstRow.getCell(0));
+            assertEquals("value1", firstRow.getCell(1).getStringCellValue());
+            assertNull(firstRow.getCell(2));
+            var secondRow = sheet.getRow(2);
+            assertEquals(2, secondRow.getPhysicalNumberOfCells());
+            assertEquals("value2", secondRow.getCell(0).getStringCellValue());
+            assertNull(secondRow.getCell(1));
+            assertEquals("value3", secondRow.getCell(2).getStringCellValue());
+            var thirdRow = sheet.getRow(3);
+            assertEquals(2, thirdRow.getPhysicalNumberOfCells());
+            assertEquals("", thirdRow.getCell(0).getStringCellValue());
+            assertNull(thirdRow.getCell(1));
+            assertEquals("", thirdRow.getCell(2).getStringCellValue());
+        }
     }
 
     private Path createExcelFile() throws IOException

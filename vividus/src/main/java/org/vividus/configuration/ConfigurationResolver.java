@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,6 +32,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,7 @@ public final class ConfigurationResolver
     private static final String ROOT = "";
     private static final String PROFILES = "profiles";
     private static final String ENVIRONMENTS = "environments";
+    private static final String ENVIRONMENT = "environment";
     private static final String SUITES = "suites";
     private static final String PLACEHOLDER_VALUE_SEPARATOR = "=";
 
@@ -107,9 +109,14 @@ public final class ConfigurationResolver
         Multimap<String, String> configuration = assembleConfiguration(configurationProperties, overridingProperties);
         for (Entry<String, String> configurationEntry : configuration.entries())
         {
+            String resource = configurationEntry.getValue();
+            boolean optional = ENVIRONMENT.equals(configurationEntry.getKey()) && resource.endsWith("?");
+            if (optional)
+            {
+                resource = StringUtils.chop(resource);
+            }
             Properties configurationItem = propertiesLoader.loadFromResourceTreeRecursively(
-                    !configurationEntry.getValue().isEmpty(), configurationEntry.getKey(),
-                    configurationEntry.getValue());
+                    !optional && !resource.isEmpty(), configurationEntry.getKey(), resource);
             properties.putAll(configurationItem);
         }
 
@@ -156,7 +163,7 @@ public final class ConfigurationResolver
     private static PropertyPlaceholderHelper createPropertyPlaceholderHelper(boolean ignoreUnresolvablePlaceholders)
     {
         return new PropertyPlaceholderHelper(PLACEHOLDER_PREFIX, PLACEHOLDER_SUFFIX, PLACEHOLDER_VALUE_SEPARATOR,
-                ignoreUnresolvablePlaceholders);
+                null, ignoreUnresolvablePlaceholders);
     }
 
     private static Multimap<String, String> assembleConfiguration(Properties configurationProperties,
@@ -182,7 +189,7 @@ public final class ConfigurationResolver
                 LOGGER.warn("`{}` profile is deprecated and will be removed in VIVIDUS 0.8.0", profile)
         );
         configuration.putAll("profile", parsedProfiles);
-        configuration.putAll("environment", asPaths(resolveSpel(environments)));
+        configuration.putAll(ENVIRONMENT, asPaths(resolveSpel(environments)));
         configuration.putAll("suite", asPaths(resolveSpel(suites)));
         return configuration;
     }
@@ -252,7 +259,7 @@ public final class ConfigurationResolver
                 .filter(p -> p.startsWith(VIVIDUS_SYSTEM_PROPERTY_FAMILY))
                 .filter(p -> !p.startsWith(VIVIDUS_SYSTEM_PROPERTY_FAMILY + CONFIGURATION_PROPERTY_FAMILY))
                 .collect(Collectors.toMap(
-                    p -> StringUtils.removeStart(p, VIVIDUS_SYSTEM_PROPERTY_FAMILY), systemProperties::getProperty));
+                    p -> Strings.CS.removeStart(p, VIVIDUS_SYSTEM_PROPERTY_FAMILY), systemProperties::getProperty));
     }
 
     private static String getConfigurationPropertyValue(Properties configurationProperties,
